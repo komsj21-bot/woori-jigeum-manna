@@ -40,28 +40,30 @@ export default async function MyPage({ searchParams }: { searchParams: Promise<{
   });
 
   return (
-    <div className="space-y-4">
-      <section className="card flex items-center gap-3">
-        <Avatar src={user.profileImage} name={user.nickname} size={52} />
+    <div>
+      <section className="flex items-center gap-4 pb-6 pt-4">
+        <Avatar src={user.profileImage} name={user.nickname} size={60} />
         <div className="min-w-0 flex-1">
-          <p className="text-lg font-bold">{user.nickname}</p>
-          <p className="truncate text-sm text-stone-500">
+          <p className="text-[22px] font-bold">{user.nickname}</p>
+          <p className="truncate text-[14px] text-ink-3">
             {user.gender ? (user.gender === "MALE" ? "남성" : "여성") : "성별 미설정"}
             {user.bio && ` · ${user.bio}`}
           </p>
         </div>
-        <Link href="/me/profile" className="btn-outline px-3 py-1.5 text-sm">
+        <Link href="/me/profile" className="rounded-xl bg-fill px-3.5 py-2 text-[14px] font-semibold text-ink-2">
           수정
         </Link>
       </section>
 
       {!user.talkMessageAllowed && (
-        <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          카톡 알림을 받으려면 로그아웃 후 다시 로그인할 때 &lsquo;카카오톡 메시지 전송&rsquo;에 동의해 주세요.
+        <p className="mb-5 rounded-2xl bg-brand-50 px-4 py-3.5 text-[14px] leading-relaxed text-brand-600">
+          카톡 알림을 받으려면 로그아웃 후 다시 로그인하면서 &lsquo;카카오톡 메시지 전송&rsquo;에 동의해 주세요.
         </p>
       )}
 
-      <div className="flex gap-2">
+      <div className="divider" />
+
+      <div className="mt-6 flex rounded-2xl bg-fill p-1">
         {[
           ["joined", "참가한 모임"],
           ["hosted", "내가 연 모임"],
@@ -69,27 +71,29 @@ export default async function MyPage({ searchParams }: { searchParams: Promise<{
           <Link
             key={v}
             href={`/me?tab=${v}`}
-            className={`flex-1 rounded-xl py-2 text-center text-sm font-semibold ${tab === v ? "bg-stone-900 text-white" : "bg-white text-stone-600 ring-1 ring-stone-200"}`}
+            className={`flex-1 rounded-xl py-2.5 text-center text-[15px] font-semibold ${tab === v ? "bg-white text-ink shadow-[0_1px_3px_rgba(0,0,0,0.08)]" : "text-ink-3"}`}
           >
             {l}
           </Link>
         ))}
       </div>
 
-      <div className="space-y-3">
+      <div className="mt-2">
         {meetings.map((m) => (
           <div key={m.id} className="relative">
-            {m.pending && <span className="chip absolute right-3 top-3 z-10 bg-sky-50 text-sky-700">승인 대기</span>}
+            {m.pending && <span className="chip absolute right-0 top-4 z-10 bg-fill text-ink-2">승인 대기</span>}
             <MeetingCard m={m} />
           </div>
         ))}
-        {meetings.length === 0 && <p className="card py-8 text-center text-sm text-stone-500">아직 모임이 없어요.</p>}
+        {meetings.length === 0 && <p className="py-14 text-center text-[15px] text-ink-3">아직 모임이 없어요</p>}
       </div>
 
-      <form action="/api/auth/logout" method="post" className="pt-4 text-center">
-        <button className="text-sm text-stone-400 underline underline-offset-2">로그아웃</button>
-      </form>
-      <p className="text-center text-[11px] text-stone-300">회원번호 {user.kakaoId}</p>
+      <div className="mt-10 border-t border-fill pt-6 text-center">
+        <form action="/api/auth/logout" method="post">
+          <button className="text-[14px] text-ink-3">로그아웃</button>
+        </form>
+        <p className="mt-2 text-[12px] text-ink-4">회원번호 {user.kakaoId}</p>
+      </div>
     </div>
   );
 }

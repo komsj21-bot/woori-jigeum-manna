@@ -8,13 +8,13 @@ export default async function NewMeetingPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/meetings/new");
   if (user.isBanned) {
-    return <p className="card text-center text-stone-600">이용이 제한된 계정이에요.</p>;
+    return <p className="py-20 text-center text-[15px] text-ink-3">이용이 제한된 계정이에요.</p>;
   }
   return (
-    <div className="space-y-3">
+    <div>
       {!user.gender && (
-        <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          성비 조건을 쓰려면 <Link href="/me/profile?next=/meetings/new" className="font-semibold underline">내 정보</Link>에서 성별을 먼저 설정해 주세요.
+        <p className="mt-2 rounded-2xl bg-fill-2 px-4 py-3 text-[13px] text-ink-3">
+          성비 조건을 쓰려면 <Link href="/me/profile?next=/meetings/new" className="font-semibold text-brand-500">내 정보</Link>에서 성별을 먼저 설정해 주세요.
         </p>
       )}
       <MeetingForm defaults={{ now: toKstLocalInput(new Date()) }} />

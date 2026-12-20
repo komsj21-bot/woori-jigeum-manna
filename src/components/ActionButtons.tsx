@@ -14,22 +14,43 @@ import { REPORT_REASONS } from "@/lib/constants";
 
 function Msg({ state }: { state: FormState }) {
   if (!state) return null;
-  if (state.error) return <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{state.error}</p>;
-  if (state.ok) return <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{state.ok}</p>;
+  if (state.error) return <p className="mb-2 rounded-2xl bg-red-50 px-4 py-3 text-[14px] font-medium text-red-500">{state.error}</p>;
+  if (state.ok) return <p className="mb-2 rounded-2xl bg-brand-50 px-4 py-3 text-[14px] font-medium text-brand-600">{state.ok}</p>;
   return null;
 }
 
 export function JoinForm({ meetingId, approval }: { meetingId: string; approval: boolean }) {
   const [state, action, pending] = useActionState<FormState, FormData>(joinMeeting.bind(null, meetingId), undefined);
+  const [open, setOpen] = useState(false);
+  if (approval && !open) {
+    return (
+      <div>
+        <Msg state={state} />
+        <button type="button" className="btn-primary w-full py-4 text-[17px]" onClick={() => setOpen(true)}>
+          참가 신청하기
+        </button>
+      </div>
+    );
+  }
   return (
     <form action={action}>
       {approval && (
-        <textarea name="message" maxLength={300} className="input mb-2 min-h-20" placeholder="모임장에게 간단한 인사나 소개를 남겨 주세요 (선택)" />
+        <>
+          <p className="mb-2 text-[17px] font-bold">모임장에게 한마디</p>
+          <textarea name="message" maxLength={300} className="input mb-3 min-h-24 resize-none" placeholder="간단한 인사나 소개를 남겨 주세요 (선택)" autoFocus />
+        </>
       )}
-      <button className="btn-primary w-full py-3.5 text-base" disabled={pending}>
-        {pending ? "처리 중…" : approval ? "참가 신청하기" : "참가하기"}
-      </button>
       <Msg state={state} />
+      <div className="flex gap-2">
+        {approval && (
+          <button type="button" className="btn-outline w-28 py-4" onClick={() => setOpen(false)}>
+            닫기
+          </button>
+        )}
+        <button className="btn-primary flex-1 py-4 text-[17px]" disabled={pending}>
+          {pending ? "잠시만요…" : approval ? "신청 보내기" : "참가하기"}
+        </button>
+      </div>
     </form>
   );
 }
@@ -52,15 +73,15 @@ function ActionButton({
 
   if (asking && confirmText) {
     return (
-      <div className="rounded-xl bg-stone-50 p-3 text-sm ring-1 ring-stone-200">
-        <p className="mb-2">{confirmText}</p>
+      <div>
+        <p className="mb-3 text-[16px] font-semibold text-ink">{confirmText}</p>
         <div className="flex gap-2">
-          <button type="button" className="btn-outline flex-1" onClick={() => setAsking(false)}>
+          <button type="button" className="btn-outline w-28 py-4" onClick={() => setAsking(false)}>
             아니요
           </button>
           <button
             type="button"
-            className={`${className} flex-1`}
+            className={`${className} flex-1 py-4`}
             disabled={pending}
             onClick={() =>
               start(async () => {
@@ -69,7 +90,7 @@ function ActionButton({
               })
             }
           >
-            {pending ? "처리 중…" : "네"}
+            {pending ? "잠시만요…" : "네, 할게요"}
           </button>
         </div>
       </div>
@@ -77,15 +98,15 @@ function ActionButton({
   }
   return (
     <div>
+      <Msg state={state} />
       <button
         type="button"
         className={`${className} w-full`}
         disabled={pending}
         onClick={() => (confirmText ? setAsking(true) : start(async () => setState(await run())))}
       >
-        {pending ? "처리 중…" : label}
+        {pending ? "잠시만요…" : label}
       </button>
-      <Msg state={state} />
     </div>
   );
 }
@@ -94,19 +115,19 @@ export function LeaveButton({ meetingId, pending }: { meetingId: string; pending
   return (
     <ActionButton
       run={() => leaveMeeting(meetingId)}
-      label={pending ? "신청 취소" : "참가 취소"}
+      label={pending ? "신청 취소하기" : "참가 취소하기"}
       className="btn-outline"
       confirmText={pending ? "참가 신청을 취소할까요?" : "참가를 취소할까요? 모임장에게 알림이 가요."}
     />
   );
 }
 
-export function ConfirmButton({ meetingId, ready }: { meetingId: string; ready: boolean }) {
+export function ConfirmButton({ meetingId }: { meetingId: string }) {
   return (
     <ActionButton
       run={() => confirmMeeting(meetingId)}
-      label="✅ 모임 확정하기"
-      className={ready ? "btn-primary" : "btn-outline"}
+      label="모임 확정하기"
+      className="btn-primary py-4 text-[17px]"
       confirmText="모임을 확정할까요? 참가자 모두에게 확정 알림이 가요."
     />
   );
@@ -122,7 +143,7 @@ export function DecideButtons({ participationId }: { participationId: string }) 
           type="button"
           disabled={pending}
           onClick={() => start(async () => setState(await decideParticipant(participationId, false)))}
-          className="rounded-lg px-2.5 py-1 text-xs font-semibold text-stone-500 ring-1 ring-stone-300"
+          className="rounded-xl bg-fill px-3 py-2 text-[13px] font-semibold text-ink-2"
         >
           거절
         </button>
@@ -130,7 +151,7 @@ export function DecideButtons({ participationId }: { participationId: string }) 
           type="button"
           disabled={pending}
           onClick={() => start(async () => setState(await decideParticipant(participationId, true)))}
-          className="rounded-lg bg-brand-500 px-2.5 py-1 text-xs font-semibold text-white"
+          className="rounded-xl bg-brand-500 px-3 py-2 text-[13px] font-semibold text-white"
         >
           승인
         </button>
@@ -151,18 +172,21 @@ export function CancelMeetingForm({ meetingId }: { meetingId: string }) {
     );
   }
   return (
-    <form action={action} className="rounded-xl bg-red-50/50 p-3 ring-1 ring-red-200">
-      <p className="mb-2 text-sm font-semibold text-red-700">모임을 취소하면 참가자 모두에게 알림이 가요.</p>
-      <input name="reason" required maxLength={200} className="input" placeholder="취소 사유 (예: 개인 사정, 기상 악화)" />
-      <div className="mt-2 flex gap-2">
-        <button type="button" className="btn-outline flex-1" onClick={() => setOpen(false)}>
+    <form action={action} className="rounded-3xl bg-fill-2 p-5">
+      <p className="text-[17px] font-bold">모임을 취소할까요?</p>
+      <p className="mb-3 mt-1 text-[14px] text-ink-3">참가자 모두에게 취소 알림이 가요.</p>
+      <input name="reason" required maxLength={200} className="input bg-white" placeholder="취소 사유 (예: 개인 사정, 기상 악화)" />
+      <div className="mt-3">
+        <Msg state={state} />
+      </div>
+      <div className="flex gap-2">
+        <button type="button" className="btn-outline w-28 bg-white" onClick={() => setOpen(false)}>
           닫기
         </button>
-        <button className="btn flex-1 bg-red-600 text-white" disabled={pending}>
-          {pending ? "처리 중…" : "취소 확정"}
+        <button className="btn flex-1 bg-red-500 text-white" disabled={pending}>
+          {pending ? "잠시만요…" : "모임 취소"}
         </button>
       </div>
-      <Msg state={state} />
     </form>
   );
 }
@@ -172,7 +196,7 @@ export function ReportButton({
   meetingId,
   reportedUserId,
   label = "신고",
-  className = "text-xs text-stone-400 hover:text-red-500",
+  className = "text-[13px] text-ink-4 hover:text-red-500",
 }: {
   targetType: "MEETING" | "USER";
   meetingId?: string;
@@ -188,40 +212,41 @@ export function ReportButton({
         {label}
       </button>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50" onClick={() => setOpen(false)}>
           <form
             action={action}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md space-y-3 rounded-t-3xl bg-white p-5 sm:rounded-3xl"
+            className="w-full max-w-md space-y-4 rounded-t-[28px] bg-white px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-3"
           >
-            <h3 className="text-lg font-bold">{targetType === "USER" ? "회원 신고" : "모임 신고"}</h3>
+            <div className="mx-auto h-1 w-10 rounded-full bg-line" />
+            <h3 className="text-[20px] font-bold">{targetType === "USER" ? "이 회원을 신고할까요?" : "이 모임을 신고할까요?"}</h3>
             <input type="hidden" name="targetType" value={targetType} />
             {meetingId && <input type="hidden" name="meetingId" value={meetingId} />}
             {reportedUserId && <input type="hidden" name="reportedUserId" value={reportedUserId} />}
             {state?.ok ? (
               <>
-                <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{state.ok}</p>
-                <button type="button" className="btn-outline w-full" onClick={() => setOpen(false)}>
-                  닫기
+                <p className="rounded-2xl bg-brand-50 px-4 py-4 text-[15px] font-medium text-brand-600">{state.ok}</p>
+                <button type="button" className="btn-primary w-full py-4" onClick={() => setOpen(false)}>
+                  확인
                 </button>
               </>
             ) : (
               <>
-                <div className="space-y-1.5">
+                <div className="-mx-2">
                   {REPORT_REASONS.map((r) => (
-                    <label key={r} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-stone-50">
-                      <input type="radio" name="reason" value={r} required className="accent-red-500" />
+                    <label key={r} className="flex cursor-pointer items-center justify-between rounded-2xl px-2 py-3 text-[16px] has-[:checked]:font-semibold has-[:checked]:text-brand-600">
                       {r}
+                      <input type="radio" name="reason" value={r} required className="h-5 w-5 accent-brand-500" />
                     </label>
                   ))}
                 </div>
-                <textarea name="detail" maxLength={1000} className="input min-h-20" placeholder="자세한 내용 (선택)" />
-                {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
+                <textarea name="detail" maxLength={1000} className="input min-h-20 resize-none" placeholder="자세한 내용 (선택)" />
+                {state?.error && <p className="text-[14px] text-red-500">{state.error}</p>}
                 <div className="flex gap-2">
-                  <button type="button" className="btn-outline flex-1" onClick={() => setOpen(false)}>
-                    취소
+                  <button type="button" className="btn-outline w-28 py-4" onClick={() => setOpen(false)}>
+                    닫기
                   </button>
-                  <button className="btn flex-1 bg-red-600 text-white" disabled={pending}>
+                  <button className="btn flex-1 bg-red-500 py-4 text-white" disabled={pending}>
                     {pending ? "접수 중…" : "신고하기"}
                   </button>
                 </div>
@@ -231,5 +256,13 @@ export function ReportButton({
         </div>
       )}
     </>
+  );
+}
+
+export function BottomBar({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md border-t border-line/60 bg-white px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-3">
+      {children}
+    </div>
   );
 }

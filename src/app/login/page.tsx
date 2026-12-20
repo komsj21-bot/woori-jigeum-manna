@@ -16,45 +16,47 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const devLogin = process.env.DEV_LOGIN === "1" && process.env.NODE_ENV !== "production";
 
   return (
-    <div className="flex min-h-[70vh] flex-col items-center justify-center text-center">
-      <p className="text-5xl">👋</p>
-      <h1 className="mt-4 text-2xl font-extrabold">우리 지금 만나</h1>
-      <p className="mt-2 text-stone-500">카카오 계정으로 3초 만에 시작해요.</p>
+    <div className="flex min-h-[calc(100vh-10rem)] flex-col">
+      <div className="flex-1 pt-10">
+        <h1 className="text-[28px] font-bold leading-[1.35] tracking-tight">
+          함께할 사람을
+          <br />
+          지금 만나 보세요
+        </h1>
+        <p className="mt-3 text-[16px] leading-relaxed text-ink-3">
+          카카오 계정으로 바로 시작할 수 있어요.
+          <br />
+          참가·확정·취소 소식은 카톡으로 알려 드릴게요.
+        </p>
+        <div className="mt-12 flex justify-center text-[88px]">👋</div>
+      </div>
+
       {sp.error && (
-        <div className="mt-4 w-full rounded-xl bg-red-50 px-4 py-2 text-sm text-red-600">
-          <p>{ERRORS[sp.error] ?? "로그인에 실패했어요."}</p>
-          {sp.detail && <p className="mt-1 break-all text-left font-mono text-xs text-red-500">{sp.detail}</p>}
+        <div className="mb-3 rounded-2xl bg-red-50 px-4 py-3 text-[14px] text-red-500">
+          <p className="font-medium">{ERRORS[sp.error] ?? "로그인에 실패했어요."}</p>
+          {sp.detail && <p className="mt-1 break-all font-mono text-[12px] text-red-400">{sp.detail}</p>}
         </div>
       )}
-      <a
-        href={`/api/auth/kakao?next=${encodeURIComponent(next)}`}
-        className="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-kakao py-3.5 text-[15px] font-semibold text-stone-900"
-      >
+      <a href={`/api/auth/kakao?next=${encodeURIComponent(next)}`} className="btn w-full bg-kakao py-4 text-[17px] text-ink">
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden>
           <path fill="#191919" d="M12 3C6.48 3 2 6.48 2 10.8c0 2.78 1.86 5.22 4.66 6.6l-.95 3.48c-.08.3.26.54.52.37l4.13-2.74c.54.06 1.08.09 1.64.09 5.52 0 10-3.48 10-7.8S17.52 3 12 3z" />
         </svg>
         카카오로 시작하기
       </a>
-      <p className="mt-4 text-xs leading-relaxed text-stone-400">
-        로그인 시 &lsquo;카카오톡 메시지 전송&rsquo;에 동의하시면
-        <br />
-        참가·확정·취소 소식을 카톡 &lsquo;나와의 채팅&rsquo;으로 받아볼 수 있어요.
-      </p>
+      <p className="mt-3 text-center text-[13px] text-ink-4">로그인할 때 &lsquo;카카오톡 메시지 전송&rsquo;에 동의하면 카톡 알림을 받아요</p>
       {devLogin && (
-        <div className="mt-10 w-full rounded-xl border border-dashed border-stone-300 p-3 text-left text-xs text-stone-500">
-          <p className="mb-2 font-semibold">개발용 테스트 로그인</p>
-          <div className="flex flex-wrap gap-2">
-            {[
-              ["민수", "MALE"],
-              ["지영", "FEMALE"],
-              ["현우", "MALE"],
-              ["수진", "FEMALE"],
-            ].map(([n, g]) => (
-              <Link key={n} href={`/api/auth/dev?name=${n}&gender=${g}&next=${encodeURIComponent(next)}`} className="rounded-lg bg-stone-100 px-2 py-1">
-                {n}
-              </Link>
-            ))}
-          </div>
+        <div className="mt-6 flex flex-wrap justify-center gap-2 text-[13px] text-ink-3">
+          <span>개발용</span>
+          {[
+            ["민수", "MALE"],
+            ["지영", "FEMALE"],
+            ["현우", "MALE"],
+            ["수진", "FEMALE"],
+          ].map(([n, g]) => (
+            <Link key={n} href={`/api/auth/dev?name=${n}&gender=${g}&next=${encodeURIComponent(next)}`} className="rounded-lg bg-fill px-2 py-1">
+              {n}
+            </Link>
+          ))}
         </div>
       )}
     </div>

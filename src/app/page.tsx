@@ -55,25 +55,32 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
     return s ? `/?${s}` : "/";
   };
 
+  const chip = (active: boolean) =>
+    `shrink-0 rounded-full px-3.5 py-2 text-[14px] font-semibold transition ${active ? "bg-ink text-white" : "bg-fill text-ink-2"}`;
+
   return (
-    <div className="space-y-4">
-      <section className="rounded-3xl bg-gradient-to-br from-brand-500 to-orange-400 p-5 text-white">
-        <p className="text-sm opacity-90">혼자보다 함께</p>
-        <h1 className="mt-1 text-2xl font-extrabold leading-tight">
-          우리 지금 만나 👋
+    <div>
+      <section className="pb-5 pt-4">
+        <h1 className="text-[26px] font-bold leading-[1.35] tracking-tight">
+          함께할 사람,
+          <br />
+          지금 만나요
         </h1>
-        <p className="mt-1 text-sm opacity-90">독서, 등산, 스터디, 와인, 전시회, 운동… 가까운 모임을 찾아보세요.</p>
+        <p className="mt-2 text-[15px] text-ink-3">독서, 등산, 스터디, 와인, 전시회, 운동까지</p>
       </section>
 
-      <form action="/" className="flex gap-2">
+      <form action="/" className="relative mb-4">
         {sp.mode && <input type="hidden" name="mode" value={sp.mode} />}
         {sp.cat && <input type="hidden" name="cat" value={sp.cat} />}
         {sp.region && <input type="hidden" name="region" value={sp.region} />}
-        <input name="q" defaultValue={sp.q} placeholder="모임 검색" className="input" />
-        <button className="btn-outline shrink-0">검색</button>
+        <svg className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8b95a1" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input name="q" defaultValue={sp.q} placeholder="어떤 모임을 찾으세요?" className="input pl-11" />
       </form>
 
-      <div className="flex gap-2">
+      <div className="mb-3 flex rounded-2xl bg-fill p-1">
         {[
           { v: undefined, l: "전체" },
           { v: "OFFLINE", l: "오프라인" },
@@ -82,67 +89,67 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
           <Link
             key={t.l}
             href={qs({ mode: t.v, region: t.v === "ONLINE" ? undefined : sp.region })}
-            className={`flex-1 rounded-xl py-2 text-center text-sm font-semibold ${sp.mode === t.v ? "bg-stone-900 text-white" : "bg-white text-stone-600 ring-1 ring-stone-200"}`}
+            className={`flex-1 rounded-xl py-2.5 text-center text-[15px] font-semibold transition ${sp.mode === t.v ? "bg-white text-ink shadow-[0_1px_3px_rgba(0,0,0,0.08)]" : "text-ink-3"}`}
           >
             {t.l}
           </Link>
         ))}
       </div>
 
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-        <Link href={qs({ cat: undefined })} className={`chip shrink-0 px-3 py-1.5 text-sm ${!sp.cat ? "bg-brand-500 text-white" : "bg-white text-stone-600 ring-1 ring-stone-200"}`}>
+      <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 py-1">
+        <Link href={qs({ cat: undefined })} className={chip(!sp.cat)}>
           전체
         </Link>
         {CATEGORIES.map((c) => (
-          <Link
-            key={c.value}
-            href={qs({ cat: c.value })}
-            className={`chip shrink-0 px-3 py-1.5 text-sm ${sp.cat === c.value ? "bg-brand-500 text-white" : "bg-white text-stone-600 ring-1 ring-stone-200"}`}
-          >
+          <Link key={c.value} href={qs({ cat: c.value })} className={chip(sp.cat === c.value)}>
             {c.emoji} {c.label}
           </Link>
         ))}
       </div>
 
       {sp.mode !== "ONLINE" && (
-        <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 text-xs [scrollbar-width:none]">
-          <Link href={qs({ region: undefined })} className={`shrink-0 rounded-full px-2.5 py-1 ${!sp.region ? "bg-stone-800 text-white" : "bg-stone-200/70 text-stone-600"}`}>
-            전국
-          </Link>
-          {REGIONS.map((r) => (
-            <Link key={r} href={qs({ region: r })} className={`shrink-0 rounded-full px-2.5 py-1 ${sp.region === r ? "bg-stone-800 text-white" : "bg-stone-200/70 text-stone-600"}`}>
-              {r}
+        <div className="no-scrollbar -mx-5 mt-1 flex gap-1 overflow-x-auto px-5 py-1">
+          {[undefined, ...REGIONS].map((r) => (
+            <Link
+              key={r ?? "all"}
+              href={qs({ region: r })}
+              className={`shrink-0 rounded-lg px-2.5 py-1.5 text-[13px] font-medium ${sp.region === r ? "text-brand-600" : "text-ink-3"}`}
+            >
+              {r ?? "전국"}
             </Link>
           ))}
         </div>
       )}
 
-      <div className="flex items-center justify-between text-sm text-stone-500">
-        <span>{meetings.length}개의 모임</span>
-        <Link href={qs({ all: sp.all ? undefined : "1" })} className="underline-offset-2 hover:underline">
-          {sp.all ? "진행 예정만 보기" : "지난·취소 모임도 보기"}
+      <div className="divider mt-4" />
+
+      <div className="flex items-center justify-between pb-1 pt-6">
+        <h2 className="text-[19px] font-bold">
+          {sp.all ? "모든 모임" : "모집 중인 모임"} <span className="text-brand-500">{meetings.length}</span>
+        </h2>
+        <Link href={qs({ all: sp.all ? undefined : "1" })} className="text-[14px] text-ink-3">
+          {sp.all ? "진행 예정만" : "지난 모임 포함"}
         </Link>
       </div>
 
-      <div className="space-y-3">
+      <div>
         {meetings.map((m) => (
           <MeetingCard key={m.id} m={m} />
         ))}
         {meetings.length === 0 && (
-          <div className="card py-10 text-center text-stone-500">
-            <p className="text-3xl">🌱</p>
-            <p className="mt-2">아직 모임이 없어요.</p>
-            <p className="text-sm">첫 모임을 열어 보세요!</p>
+          <div className="py-16 text-center">
+            <p className="text-[40px]">🌱</p>
+            <p className="mt-3 text-[17px] font-bold">아직 모임이 없어요</p>
+            <p className="mt-1 text-[15px] text-ink-3">첫 모임을 열어 보세요</p>
           </div>
         )}
       </div>
 
-      <Link
-        href="/meetings/new"
-        className="fixed bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full bg-brand-500 px-6 py-3.5 text-base font-bold text-white shadow-lg shadow-brand-500/30 hover:bg-brand-600"
-      >
-        ＋ 모임 만들기
-      </Link>
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 mx-auto max-w-md bg-gradient-to-t from-white via-white/90 to-transparent px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-8">
+        <Link href="/meetings/new" className="btn-primary pointer-events-auto w-full py-4 text-[17px]">
+          모임 만들기
+        </Link>
+      </div>
     </div>
   );
 }

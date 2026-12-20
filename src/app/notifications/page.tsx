@@ -15,28 +15,28 @@ export default async function NotificationsPage() {
   });
   const unread = items.some((n) => !n.readAt);
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-extrabold">알림</h1>
+    <div className="pt-4">
+      <div className="mb-4 flex items-center justify-between">
+        <h1 className="text-[26px] font-bold tracking-tight">알림</h1>
         {unread && (
           <form action={markAllRead}>
-            <button className="text-sm text-stone-500 underline underline-offset-2">모두 읽음</button>
+            <button className="text-[14px] font-medium text-ink-3">모두 읽음</button>
           </form>
         )}
       </div>
-      <ul className="space-y-2">
+      <ul className="-mx-2">
         {items.map((n) => (
           <li key={n.id}>
-            <Link
-              href={n.meetingId ? `/meetings/${n.meetingId}` : "#"}
-              className={`block rounded-2xl p-3.5 text-sm ring-1 ${n.readAt ? "bg-white text-stone-500 ring-stone-200" : "bg-brand-50 text-stone-800 ring-brand-100"}`}
-            >
-              <p>{n.message}</p>
-              <p className="mt-1 text-xs text-stone-400">{formatDateTime(n.createdAt)}</p>
+            <Link href={n.meetingId ? `/meetings/${n.meetingId}` : "#"} className="flex gap-3 rounded-2xl px-2 py-4 active:bg-fill-2">
+              <span className={`mt-2 h-2 w-2 shrink-0 rounded-full ${n.readAt ? "bg-transparent" : "bg-brand-500"}`} />
+              <span className="min-w-0 flex-1">
+                <span className={`block text-[15px] leading-relaxed ${n.readAt ? "text-ink-3" : "font-medium text-ink"}`}>{n.message}</span>
+                <span className="mt-1 block text-[13px] text-ink-4">{formatDateTime(n.createdAt)}</span>
+              </span>
             </Link>
           </li>
         ))}
-        {items.length === 0 && <li className="card py-8 text-center text-sm text-stone-500">아직 알림이 없어요.</li>}
+        {items.length === 0 && <li className="py-20 text-center text-[15px] text-ink-3">아직 알림이 없어요</li>}
       </ul>
     </div>
   );

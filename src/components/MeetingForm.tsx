@@ -57,40 +57,52 @@ export function MeetingForm({ initial, defaults }: { initial?: MeetingFormValues
 
   if (!mode) {
     return (
-      <div className="space-y-4">
-        <h1 className="text-xl font-extrabold">어떤 모임을 열까요?</h1>
-        <button type="button" onClick={() => setMode("OFFLINE")} className="card flex w-full items-center gap-4 text-left hover:ring-brand-300">
-          <span className="text-4xl">🤝</span>
-          <span>
-            <b className="block text-lg">오프라인 모임</b>
-            <span className="text-sm text-stone-500">장소를 정해 직접 만나요</span>
-          </span>
-        </button>
-        <button type="button" onClick={() => setMode("ONLINE")} className="card flex w-full items-center gap-4 text-left hover:ring-brand-300">
-          <span className="text-4xl">💻</span>
-          <span>
-            <b className="block text-lg">온라인 모임</b>
-            <span className="text-sm text-stone-500">Zoom, 구글 밋, 디스코드 등으로 만나요</span>
-          </span>
-        </button>
+      <div className="pt-4">
+        <h1 className="text-[26px] font-bold leading-[1.35] tracking-tight">
+          어떤 모임을
+          <br />
+          열어 볼까요?
+        </h1>
+        <div className="mt-8 space-y-3">
+          {[
+            { v: "OFFLINE" as const, e: "🤝", t: "오프라인 모임", d: "장소를 정해서 직접 만나요" },
+            { v: "ONLINE" as const, e: "💻", t: "온라인 모임", d: "Zoom, 구글 밋, 디스코드로 만나요" },
+          ].map((o) => (
+            <button
+              key={o.v}
+              type="button"
+              onClick={() => setMode(o.v)}
+              className="flex w-full items-center gap-4 rounded-3xl bg-fill-2 p-5 text-left transition active:scale-[0.98] active:bg-fill"
+            >
+              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-[30px]">{o.e}</span>
+              <span className="flex-1">
+                <b className="block text-[18px] font-bold">{o.t}</b>
+                <span className="text-[14px] text-ink-3">{o.d}</span>
+              </span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b0b8c1" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="m9 6 6 6-6 6" />
+              </svg>
+            </button>
+          ))}
+        </div>
       </div>
     );
   }
 
   return (
-    <form action={action} className="space-y-5">
+    <form action={action} className="pt-2">
       <input type="hidden" name="mode" value={mode} />
       {initial?.meetingId && <input type="hidden" name="meetingId" value={initial.meetingId} />}
       <input type="hidden" name="dates" value={JSON.stringify(dates.map(({ start, end, memo }) => ({ start, end, memo })))} />
 
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-extrabold">{editing ? "모임 수정" : "모임 만들기"}</h1>
+      <div className="flex items-start justify-between pb-2 pt-2">
+        <h1 className="text-[26px] font-bold tracking-tight">{editing ? "모임 수정" : "모임 만들기"}</h1>
         <button
           type="button"
           onClick={() => setMode(mode === "OFFLINE" ? "ONLINE" : "OFFLINE")}
-          className={`chip px-3 py-1.5 text-sm ${mode === "ONLINE" ? "bg-violet-50 text-violet-700" : "bg-amber-50 text-amber-700"}`}
+          className="mt-1 rounded-xl bg-fill px-3 py-2 text-[14px] font-semibold text-ink-2"
         >
-          {mode === "ONLINE" ? "💻 온라인" : "🤝 오프라인"} · 바꾸기
+          {mode === "ONLINE" ? "온라인" : "오프라인"} · 바꾸기
         </button>
       </div>
 
@@ -102,9 +114,9 @@ export function MeetingForm({ initial, defaults }: { initial?: MeetingFormValues
               key={c.value}
               type="button"
               onClick={() => setCategory(c.value)}
-              className={`rounded-xl px-2 py-2.5 text-sm font-medium ring-1 ${category === c.value ? "bg-brand-50 text-brand-700 ring-brand-500" : "bg-white text-stone-600 ring-stone-200"}`}
+              className={`rounded-2xl px-2 py-3.5 text-[14px] font-semibold ring-2 transition active:scale-[0.97] ${category === c.value ? "bg-brand-50 text-brand-600 ring-brand-500" : "bg-fill text-ink-2 ring-transparent"}`}
             >
-              <span className="block text-xl">{c.emoji}</span>
+              <span className="mb-1 block text-[24px]">{c.emoji}</span>
               {c.label}
             </button>
           ))}
@@ -136,9 +148,10 @@ export function MeetingForm({ initial, defaults }: { initial?: MeetingFormValues
             <input name="maxMembers" type="number" inputMode="numeric" min={2} max={300} className="input" required defaultValue={initial?.maxMembers ?? 8} />
           </Field>
         </div>
-        <label className="flex items-center gap-2 text-sm font-medium">
-          <input type="checkbox" name="useGender" checked={useGender} onChange={(e) => setUseGender(e.target.checked)} className="h-4 w-4 accent-brand-500" />
-          성비 정하기 (선택)
+        <label className="flex cursor-pointer items-center justify-between rounded-2xl bg-fill px-4 py-3.5 text-[16px] font-medium">
+          성비 정하기
+          <input type="checkbox" name="useGender" checked={useGender} onChange={(e) => setUseGender(e.target.checked)} className="peer sr-only" />
+          <span className="relative h-7 w-12 rounded-full bg-ink-4 transition after:absolute after:left-1 after:top-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition peer-checked:bg-brand-500 peer-checked:after:translate-x-5" aria-hidden />
         </label>
         {useGender && (
           <div className="grid grid-cols-2 gap-3">
@@ -159,33 +172,33 @@ export function MeetingForm({ initial, defaults }: { initial?: MeetingFormValues
       </Section>
 
       <Section title="날짜">
-        <p className="-mt-1 text-xs text-stone-500">여러 번 만나는 모임이면 날짜를 추가하세요. (한국 시간 기준)</p>
+        <p className="-mt-2 text-[14px] text-ink-3">여러 번 만나는 모임이면 날짜를 추가하세요</p>
         <div className="space-y-3">
           {dates.map((d, i) => (
-            <div key={d.key} className="rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200">
-              <div className="mb-2 flex items-center justify-between text-sm font-semibold">
+            <div key={d.key} className="rounded-3xl bg-fill-2 p-4">
+              <div className="mb-3 flex items-center justify-between text-[15px] font-bold">
                 <span>{dates.length > 1 ? `${i + 1}회차` : "모임 일시"}</span>
                 {dates.length > 1 && (
-                  <button type="button" onClick={() => removeDate(d.key)} className="text-xs text-red-500">
+                  <button type="button" onClick={() => removeDate(d.key)} className="text-[14px] font-medium text-ink-3">
                     삭제
                   </button>
                 )}
               </div>
               <div className="grid grid-cols-1 gap-2">
-                <label className="text-xs text-stone-500">
+                <label className="text-[13px] font-medium text-ink-3">
                   시작
-                  <input type="datetime-local" className="input mt-1" required value={d.start} min={defaults.now} onChange={(e) => updateDate(d.key, { start: e.target.value })} />
+                  <input type="datetime-local" className="input mt-1 bg-white" required value={d.start} min={defaults.now} onChange={(e) => updateDate(d.key, { start: e.target.value })} />
                 </label>
-                <label className="text-xs text-stone-500">
+                <label className="text-[13px] font-medium text-ink-3">
                   종료 (선택)
-                  <input type="datetime-local" className="input mt-1" value={d.end} min={d.start || defaults.now} onChange={(e) => updateDate(d.key, { end: e.target.value })} />
+                  <input type="datetime-local" className="input mt-1 bg-white" value={d.end} min={d.start || defaults.now} onChange={(e) => updateDate(d.key, { end: e.target.value })} />
                 </label>
-                <input className="input" placeholder="메모 (선택) 예) 1장~3장 읽어오기" value={d.memo} maxLength={100} onChange={(e) => updateDate(d.key, { memo: e.target.value })} />
+                <input className="input bg-white" placeholder="메모 (선택) 예) 1장~3장 읽어오기" value={d.memo} maxLength={100} onChange={(e) => updateDate(d.key, { memo: e.target.value })} />
               </div>
             </div>
           ))}
         </div>
-        <button type="button" onClick={addDate} className="btn-outline w-full" disabled={dates.length >= 30}>
+        <button type="button" onClick={addDate} className="btn-soft w-full" disabled={dates.length >= 30}>
           ＋ 날짜 추가
         </button>
       </Section>
@@ -247,11 +260,10 @@ export function MeetingForm({ initial, defaults }: { initial?: MeetingFormValues
         </Field>
       </Section>
 
-      {state?.error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-600">{state.error}</p>}
-
-      <div className="sticky bottom-4 z-10">
-        <button className="btn-primary w-full py-3.5 text-base shadow-lg shadow-brand-500/20" disabled={pending}>
-          {pending ? "저장 중…" : editing ? "수정 완료" : "모임 열기"}
+      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md border-t border-line/60 bg-white px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-3">
+        {state?.error && <p className="mb-2 rounded-2xl bg-red-50 px-4 py-3 text-[14px] font-medium text-red-500">{state.error}</p>}
+        <button className="btn-primary w-full py-4 text-[17px]" disabled={pending}>
+          {pending ? "저장하고 있어요…" : editing ? "수정 완료" : "모임 열기"}
         </button>
       </div>
     </form>
@@ -260,8 +272,8 @@ export function MeetingForm({ initial, defaults }: { initial?: MeetingFormValues
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="card space-y-3">
-      <h2 className="font-bold">{title}</h2>
+    <section className="space-y-4 border-b border-fill py-7 last-of-type:border-0">
+      <h2 className="text-[19px] font-bold">{title}</h2>
       {children}
     </section>
   );
@@ -272,7 +284,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
     <div>
       <span className="label">{label}</span>
       {children}
-      {hint && <p className="mt-1 text-xs text-stone-500">{hint}</p>}
+      {hint && <p className="mt-1.5 text-[13px] text-ink-3">{hint}</p>}
     </div>
   );
 }

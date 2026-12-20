@@ -46,26 +46,26 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     )?._count ?? 1;
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-xl font-extrabold">관리자</h1>
+    <div className="space-y-5 pt-4">
+      <h1 className="text-[26px] font-bold tracking-tight">관리자</h1>
       <div className="grid grid-cols-3 gap-2 text-center">
         {[
           ["회원", stats[0]],
           ["전체 모임", stats[1]],
           ["모집 중", stats[2]],
         ].map(([l, v]) => (
-          <div key={l} className="card p-3">
-            <p className="text-xs text-stone-500">{l}</p>
-            <p className="text-xl font-bold">{v}</p>
+          <div key={l} className="rounded-2xl bg-fill-2 p-4">
+            <p className="text-[13px] text-ink-3">{l}</p>
+            <p className="mt-1 text-[22px] font-bold">{v}</p>
           </div>
         ))}
       </div>
 
-      <div className="flex gap-2">
-        <Link href="/admin" className={`flex-1 rounded-xl py-2 text-center text-sm font-semibold ${status !== "DONE" ? "bg-stone-900 text-white" : "bg-white ring-1 ring-stone-200"}`}>
+      <div className="flex rounded-2xl bg-fill p-1">
+        <Link href="/admin" className={`flex-1 rounded-xl py-2.5 text-center text-[15px] font-semibold ${status !== "DONE" ? "bg-white text-ink shadow-[0_1px_3px_rgba(0,0,0,0.08)]" : "text-ink-3"}`}>
           처리 대기 {openCount}
         </Link>
-        <Link href="/admin?status=DONE" className={`flex-1 rounded-xl py-2 text-center text-sm font-semibold ${status === "DONE" ? "bg-stone-900 text-white" : "bg-white ring-1 ring-stone-200"}`}>
+        <Link href="/admin?status=DONE" className={`flex-1 rounded-xl py-2.5 text-center text-[15px] font-semibold ${status === "DONE" ? "bg-white text-ink shadow-[0_1px_3px_rgba(0,0,0,0.08)]" : "text-ink-3"}`}>
           처리 완료
         </Link>
       </div>
@@ -74,14 +74,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         {reports.map((r) => {
           const target = r.targetType === "USER" ? r.reportedUser : r.meeting?.host;
           return (
-            <li key={r.id} className="card space-y-2 text-sm">
+            <li key={r.id} className="space-y-2.5 rounded-3xl bg-fill-2 p-5 text-[14px]">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className={`chip ${r.targetType === "USER" ? "bg-sky-50 text-sky-700" : "bg-amber-50 text-amber-700"}`}>
+                <span className={`chip ${r.targetType === "USER" ? "bg-brand-50 text-brand-600" : "bg-white text-ink-2"}`}>
                   {r.targetType === "USER" ? "회원 신고" : "모임 신고"}
                 </span>
                 <span className="chip bg-red-50 text-red-600">{r.reason}</span>
-                <span className="chip bg-stone-100 text-stone-600">누적 {countFor(r)}건</span>
-                <span className="chip bg-stone-100 text-stone-500">{STATUS_LABEL[r.status]}</span>
+                <span className="chip bg-white text-ink-2">누적 {countFor(r)}건</span>
+                <span className="chip bg-white text-ink-3">{STATUS_LABEL[r.status]}</span>
               </div>
               {r.targetType === "USER" ? (
                 <p>
@@ -92,39 +92,39 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               {r.meeting && (
                 <p>
                   {r.targetType === "USER" ? "관련 모임" : "대상 모임"}:{" "}
-                  <Link href={`/meetings/${r.meeting.id}`} className="font-semibold text-brand-600 underline underline-offset-2">
+                  <Link href={`/meetings/${r.meeting.id}`} className="font-semibold text-brand-500">
                     {r.meeting.title}
                   </Link>
                   {r.meeting.isHidden && <span className="ml-1 text-red-600">(숨김)</span>}
-                  {r.meeting.status === "CANCELED" && <span className="ml-1 text-stone-500">(취소됨)</span>}
-                  {r.targetType === "MEETING" && <span className="text-stone-500"> · 모임장 {r.meeting.host.nickname}</span>}
+                  {r.meeting.status === "CANCELED" && <span className="ml-1 text-ink-3">(취소됨)</span>}
+                  {r.targetType === "MEETING" && <span className="text-ink-3"> · 모임장 {r.meeting.host.nickname}</span>}
                 </p>
               )}
-              {r.detail && <p className="whitespace-pre-wrap rounded-lg bg-stone-50 p-2 text-stone-700">{r.detail}</p>}
-              <p className="text-xs text-stone-400">
+              {r.detail && <p className="whitespace-pre-wrap rounded-lg bg-white p-2 text-ink-2">{r.detail}</p>}
+              <p className="text-xs text-ink-4">
                 신고자 {r.reporter.nickname} · {formatDateTime(r.createdAt)}
                 {r.resolvedAt && ` · 처리 ${formatDateTime(r.resolvedAt)}`}
               </p>
-              {r.adminMemo && <p className="text-xs text-stone-600">관리자 메모: {r.adminMemo}</p>}
+              {r.adminMemo && <p className="text-xs text-ink-2">관리자 메모: {r.adminMemo}</p>}
 
-              <div className="flex flex-wrap gap-1.5 border-t border-stone-100 pt-2">
+              <div className="flex flex-wrap gap-1.5 border-t border-line pt-2">
                 {r.meeting && (
                   <>
                     <form action={adminSetMeetingHidden.bind(null, r.meeting.id, !r.meeting.isHidden)}>
-                      <button className="rounded-lg px-2.5 py-1 text-xs font-semibold ring-1 ring-stone-300">
+                      <button className="rounded-xl px-3 py-2 text-[13px] font-semibold bg-white">
                         {r.meeting.isHidden ? "모임 숨김 해제" : "모임 숨기기"}
                       </button>
                     </form>
                     {r.meeting.status !== "CANCELED" && (
                       <form action={adminCancelMeeting.bind(null, r.meeting.id)}>
-                        <button className="rounded-lg px-2.5 py-1 text-xs font-semibold text-red-600 ring-1 ring-red-200">모임 강제 취소</button>
+                        <button className="rounded-xl px-3 py-2 text-[13px] font-semibold text-red-600 bg-white">모임 강제 취소</button>
                       </form>
                     )}
                   </>
                 )}
                 {target && (
                   <form action={adminSetUserBanned.bind(null, target.id, !target.isBanned)}>
-                    <button className={`rounded-lg px-2.5 py-1 text-xs font-semibold ring-1 ${target.isBanned ? "ring-stone-300" : "text-red-600 ring-red-200"}`}>
+                    <button className={`rounded-xl px-3 py-2 text-[13px] font-semibold bg-white ${target.isBanned ? "text-ink-2" : "text-red-500"}`}>
                       {target.isBanned ? `${target.nickname} 제한 해제` : `${target.nickname} 이용 제한`}
                     </button>
                   </form>
@@ -133,17 +133,17 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
               {r.status === "OPEN" ? (
                 <form className="flex gap-1.5">
-                  <input name="adminMemo" className="input py-1.5 text-sm" placeholder="처리 메모 (선택)" />
-                  <button formAction={adminUpdateReport.bind(null, r.id, "DISMISSED")} className="shrink-0 rounded-lg px-2.5 text-xs font-semibold ring-1 ring-stone-300">
+                  <input name="adminMemo" className="input bg-white py-2.5 text-[14px]" placeholder="처리 메모 (선택)" />
+                  <button formAction={adminUpdateReport.bind(null, r.id, "DISMISSED")} className="shrink-0 rounded-xl px-3 text-[13px] font-semibold bg-white">
                     문제 없음
                   </button>
-                  <button formAction={adminUpdateReport.bind(null, r.id, "RESOLVED")} className="shrink-0 rounded-lg bg-stone-900 px-2.5 text-xs font-semibold text-white">
+                  <button formAction={adminUpdateReport.bind(null, r.id, "RESOLVED")} className="shrink-0 rounded-xl bg-ink px-3 text-[13px] font-semibold text-white">
                     조치 완료
                   </button>
                 </form>
               ) : (
                 <form>
-                  <button formAction={adminUpdateReport.bind(null, r.id, "OPEN")} className="text-xs text-stone-400 underline">
+                  <button formAction={adminUpdateReport.bind(null, r.id, "OPEN")} className="text-xs text-ink-4 underline">
                     다시 열기
                   </button>
                 </form>
@@ -151,7 +151,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             </li>
           );
         })}
-        {reports.length === 0 && <li className="card py-8 text-center text-sm text-stone-500">신고가 없어요.</li>}
+        {reports.length === 0 && <li className="py-16 text-center text-[15px] text-ink-3">처리할 신고가 없어요</li>}
       </ul>
     </div>
   );

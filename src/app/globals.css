@@ -1,46 +1,74 @@
 @import "tailwindcss";
 
+/*
+ * 디자인 원칙: 흰 배경, 큰 글자, 넉넉한 여백, 연회색 면, 하나의 포인트 컬러(파랑).
+ */
 @theme {
-  --color-brand-50: #fff4ef;
-  --color-brand-100: #ffe3d6;
-  --color-brand-500: #ff6b3d;
-  --color-brand-600: #f0531f;
-  --color-brand-700: #c93f12;
+  --color-brand-50: #eef4ff;
+  --color-brand-100: #dbe7ff;
+  --color-brand-200: #b8cfff;
+  --color-brand-300: #8fb2ff;
+  --color-brand-500: #2f6bff;
+  --color-brand-600: #1f57e6;
+  --color-brand-700: #1846bd;
+
+  --color-ink: #191f28; /* 본문 진한 글자 */
+  --color-ink-2: #4e5968; /* 보조 글자 */
+  --color-ink-3: #8b95a1; /* 흐린 글자 */
+  --color-ink-4: #b0b8c1; /* 아주 흐린 글자 */
+  --color-line: #e5e8eb;
+  --color-fill: #f2f4f6; /* 연회색 면 */
+  --color-fill-2: #f9fafb;
+
   --color-kakao: #fee500;
-  --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
 }
 
 html {
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: #f5f5f4;
-  color: #1c1917;
+  background: #ffffff;
+  color: var(--color-ink);
   font-family: var(--font-sans);
+  letter-spacing: -0.01em;
 }
 
 @utility card {
-  @apply rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200/70;
+  @apply rounded-3xl bg-fill-2 p-5;
 }
 @utility label {
-  @apply mb-1.5 block text-sm font-semibold text-stone-700;
+  @apply mb-2 block text-[15px] font-semibold text-ink-2;
 }
 @utility input {
-  @apply w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-[15px] outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100;
+  @apply w-full rounded-2xl border-0 bg-fill px-4 py-3.5 text-[16px] text-ink outline-none ring-2 ring-transparent transition placeholder:text-ink-4 focus:bg-white focus:ring-brand-500;
 }
 @utility btn {
-  @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-[15px] font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-1.5 rounded-2xl px-5 py-3.5 text-[16px] font-semibold transition-all duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40;
 }
 @utility btn-primary {
   @apply btn bg-brand-500 text-white hover:bg-brand-600;
 }
+@utility btn-soft {
+  @apply btn bg-brand-50 text-brand-600 hover:bg-brand-100;
+}
 @utility btn-outline {
-  @apply btn border border-stone-300 bg-white text-stone-700 hover:bg-stone-50;
+  @apply btn bg-fill text-ink-2 hover:bg-line;
 }
 @utility btn-danger {
-  @apply btn border border-red-200 bg-white text-red-600 hover:bg-red-50;
+  @apply btn bg-red-50 text-red-500 hover:bg-red-100;
 }
 @utility chip {
-  @apply inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold;
+  @apply inline-flex items-center rounded-lg px-2 py-1 text-[12px] font-semibold;
+}
+@utility divider {
+  @apply -mx-5 h-3 bg-fill;
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
