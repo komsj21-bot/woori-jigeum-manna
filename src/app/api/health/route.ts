@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { getSessionUserId } from "@/lib/session";
+import { getCurrentUser, getSessionUserId, isAdmin } from "@/lib/session";
 
 /** 배포 환경 점검용: 환경변수 유무와 DB 연결/테이블 상태를 보여 줍니다. 비밀값은 표시하지 않습니다. */
 export async function GET() {
@@ -51,5 +51,11 @@ export async function GET() {
     });
     return `ok (${rows.length})`;
   });
+  // 관리자가 아니면 정상 여부만 보여 줍니다. (관리자 지정 전에는 누구나 자세히 볼 수 있음)
+  const adminSet = Boolean(process.env.ADMIN_KAKAO_IDS?.trim());
+  if (adminSet && !isAdmin(await getCurrentUser().catch(() => null))) {
+    const ok = result.db_ping === "ok" && typeof result.tables === "object" && typeof result.home_query === "string" && result.home_query.startsWith("ok");
+    return NextResponse.json({ ok }, { headers: { "Cache-Control": "no-store" } });
+  }
   return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
 }
