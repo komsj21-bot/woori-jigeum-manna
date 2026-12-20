@@ -17,8 +17,17 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const user = await getCurrentUser();
-  const unread = user ? await db.notification.count({ where: { userId: user.id, readAt: null } }) : 0;
+  let user: Awaited<ReturnType<typeof getCurrentUser>> = null;
+  let unread = 0;
+  let loadError: string | null = null;
+  try {
+    user = await getCurrentUser();
+    unread = user ? await db.notification.count({ where: { userId: user.id, readAt: null } }) : 0;
+  } catch (e) {
+    // 배포 환경에서 원인을 바로 볼 수 있도록 오류 내용을 화면에 보여 줍니다 (DB 주소 등 비밀값은 가림).
+    console.error("[layout] 데이터 로드 실패", e);
+    loadError = (e instanceof Error ? `${e.name}: ${e.message}` : String(e)).replace(/postgres(ql)?:\/\/\S+/g, "postgres://***").slice(0, 800);
+  }
 
   return (
     <html lang="ko" className="h-full antialiased">
@@ -64,7 +73,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               )}
             </nav>
           </header>
-          <main className="flex-1 px-4 pb-28 pt-4">{children}</main>
+          <main className="flex-1 px-4 pb-28 pt-4">
+            {loadError ? (
+              <div className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">
+                <p className="font-bold">서버에서 데이터를 불러오지 못했어요.</p>
+                <p className="mt-2 whitespace-pre-wrap break-all font-mono text-xs">{loadError}</p>
+              </div>
+            ) : (
+              children
+            )}
+          </main>
         </div>
       </body>
     </html>
