@@ -1,0 +1,172 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum MeetingMode {
+  OFFLINE
+  ONLINE
+}
+
+enum JoinType {
+  FIRST_COME // 선착순 (바로 참가 확정)
+  APPROVAL // 호스트 승인제
+}
+
+enum MeetingStatus {
+  RECRUITING // 모집 중
+  CONFIRMED // 모임 확정
+  CANCELED // 모임 취소
+}
+
+enum ParticipationStatus {
+  PENDING // 승인 대기
+  APPROVED // 참가 확정
+  REJECTED // 거절
+  LEFT // 참가 취소
+}
+
+enum ReportTarget {
+  MEETING
+  USER
+}
+
+enum ReportStatus {
+  OPEN // 접수
+  RESOLVED // 조치 완료
+  DISMISSED // 문제 없음
+}
+
+model User {
+  id                 String    @id @default(cuid())
+  kakaoId            String    @unique
+  nickname           String
+  profileImage       String?
+  gender             Gender?
+  bio                String?
+  // 카카오 '나에게 보내기' 알림용 토큰
+  kakaoAccessToken   String?
+  kakaoRefreshToken  String?
+  kakaoTokenExpires  DateTime?
+  talkMessageAllowed Boolean   @default(false)
+  notifyByKakao      Boolean   @default(true)
+  isBanned           Boolean   @default(false)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  hostedMeetings  Meeting[]       @relation("host")
+  participations  Participation[]
+  reportsMade     Report[]        @relation("reporter")
+  reportsReceived Report[]        @relation("reportedUser")
+  notifications   Notification[]
+}
+
+model Meeting {
+  id          String        @id @default(cuid())
+  mode        MeetingMode
+  category    String
+  title       String
+  description String
+  hostId      String
+  host        User          @relation("host", fields: [hostId], references: [id])
+  status      MeetingStatus @default(RECRUITING)
+  joinType    JoinType      @default(FIRST_COME)
+
+  minMembers Int // 최소 인원 (호스트 포함)
+  maxMembers Int // 최대 인원 (호스트 포함)
+  maleMax    Int? // 성비: 남성 최대 (선택)
+  femaleMax  Int? // 성비: 여성 최대 (선택)
+
+  // 오프라인
+  placeName    String?
+  placeAddress String?
+  region       String?
+  // 온라인
+  onlinePlatform String?
+  onlineUrl      String?
+
+  openChatUrl String?
+  fee         String?
+  recruitStart DateTime
+  recruitEnd   DateTime
+
+  cancelReason String?
+  confirmedAt  DateTime?
+  canceledAt   DateTime?
+  isHidden     Boolean   @default(false) // 관리자가 숨김 처리
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  dates          MeetingDate[]
+  participations Participation[]
+  reports        Report[]
+  notifications  Notification[]
+
+  @@index([status, recruitEnd])
+}
+
+model MeetingDate {
+  id        String    @id @default(cuid())
+  meetingId String
+  meeting   Meeting   @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  startsAt  DateTime
+  endsAt    DateTime?
+  memo      String?
+
+  @@index([meetingId, startsAt])
+}
+
+model Participation {
+  id        String              @id @default(cuid())
+  meetingId String
+  meeting   Meeting             @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User                @relation(fields: [userId], references: [id])
+  status    ParticipationStatus
+  message   String?
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+
+  @@unique([meetingId, userId])
+}
+
+model Report {
+  id             String       @id @default(cuid())
+  reporterId     String
+  reporter       User         @relation("reporter", fields: [reporterId], references: [id])
+  targetType     ReportTarget
+  meetingId      String?
+  meeting        Meeting?     @relation(fields: [meetingId], references: [id], onDelete: SetNull)
+  reportedUserId String?
+  reportedUser   User?        @relation("reportedUser", fields: [reportedUserId], references: [id])
+  reason         String
+  detail         String?
+  status         ReportStatus @default(OPEN)
+  adminMemo      String?
+  createdAt      DateTime     @default(now())
+  resolvedAt     DateTime?
+
+  @@index([status, createdAt])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  meetingId String?
+  meeting   Meeting? @relation(fields: [meetingId], references: [id], onDelete: SetNull)
+  message   String
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
