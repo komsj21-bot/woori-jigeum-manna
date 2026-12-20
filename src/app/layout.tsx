@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
 import { getCurrentUser, isAdmin } from "@/lib/session";
 import { db } from "@/lib/db";
 import { Avatar } from "@/components/Avatar";
@@ -25,6 +26,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     user = await getCurrentUser();
     unread = user ? await db.notification.count({ where: { userId: user.id, readAt: null } }) : 0;
   } catch (e) {
+    unstable_rethrow(e); // Next.js 내부 신호(동적 렌더링 등)는 그대로 전달
     // 배포 환경에서 원인을 바로 볼 수 있도록 오류 내용을 화면에 보여 줍니다 (DB 주소 등 비밀값은 가림).
     console.error("[layout] 데이터 로드 실패", e);
     loadError = (e instanceof Error ? `${e.name}: ${e.message}` : String(e)).replace(/postgres(ql)?:\/\/\S+/g, "postgres://***").slice(0, 800);
