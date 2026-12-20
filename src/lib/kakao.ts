@@ -70,7 +70,7 @@ export async function fetchKakaoProfile(accessToken: string): Promise<KakaoProfi
     headers: { Authorization: `Bearer ${accessToken}` },
     cache: "no-store",
   });
-  if (!res.ok) throw new Error(`카카오 사용자 정보 조회 실패 (${res.status})`);
+  if (!res.ok) throw new Error(`카카오 사용자 정보 조회 실패 (${res.status}): ${await res.text()}`);
   return res.json();
 }
 

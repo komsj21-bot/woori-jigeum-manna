@@ -9,7 +9,7 @@ const ERRORS: Record<string, string> = {
   kakao: "카카오 로그인 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.",
 };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; next?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; detail?: string; next?: string }> }) {
   const sp = await searchParams;
   if (await getCurrentUser()) redirect(sp.next ?? "/");
   const next = sp.next ?? "/";
@@ -20,7 +20,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <p className="text-5xl">👋</p>
       <h1 className="mt-4 text-2xl font-extrabold">우리 지금 만나</h1>
       <p className="mt-2 text-stone-500">카카오 계정으로 3초 만에 시작해요.</p>
-      {sp.error && <p className="mt-4 rounded-xl bg-red-50 px-4 py-2 text-sm text-red-600">{ERRORS[sp.error] ?? "로그인에 실패했어요."}</p>}
+      {sp.error && (
+        <div className="mt-4 w-full rounded-xl bg-red-50 px-4 py-2 text-sm text-red-600">
+          <p>{ERRORS[sp.error] ?? "로그인에 실패했어요."}</p>
+          {sp.detail && <p className="mt-1 break-all text-left font-mono text-xs text-red-500">{sp.detail}</p>}
+        </div>
+      )}
       <a
         href={`/api/auth/kakao?next=${encodeURIComponent(next)}`}
         className="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-kakao py-3.5 text-[15px] font-semibold text-stone-900"
