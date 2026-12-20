@@ -45,7 +45,7 @@ npm run dev
 
 1. Supabase(또는 Neon)에서 PostgreSQL을 만들고 접속 주소를 `DATABASE_URL`에 넣습니다.
 2. Vercel에서 이 저장소를 Import, 환경변수(`.env.example` 참고)를 입력합니다. `DEV_LOGIN`은 넣지 않습니다.
-3. 첫 배포 전(또는 스키마가 바뀔 때) DB에 테이블 생성: `DATABASE_URL=... npm run db:deploy`
+3. DB 테이블은 배포(빌드) 때 `prisma migrate deploy`로 자동 생성·갱신됩니다.
 4. 카카오 디벨로퍼스의 Web 도메인과 Redirect URI를 배포 주소로 등록합니다.
 5. `vercel.json`의 크론이 하루 한 번 모집 마감 모임을 정리합니다 (홈 화면 방문 시에도 5분마다 정리).
 
