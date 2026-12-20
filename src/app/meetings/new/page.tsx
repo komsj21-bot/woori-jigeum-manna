@@ -13,8 +13,8 @@ export default async function NewMeetingPage() {
   return (
     <div>
       {!user.gender && (
-        <p className="mt-2 rounded-2xl bg-fill-2 px-4 py-3 text-[13px] text-ink-3">
-          성비 조건을 쓰려면 <Link href="/me/profile?next=/meetings/new" className="font-semibold text-brand-500">내 정보</Link>에서 성별을 먼저 설정해 주세요.
+        <p className="mt-2 rounded-lg border border-line px-3.5 py-2.5 text-[12px] text-ink-3">
+          성비 조건을 쓰려면 <Link href="/me/profile?next=/meetings/new" className="font-medium text-ink underline underline-offset-2">내 정보</Link>에서 성별을 먼저 설정해 주세요.
         </p>
       )}
       <MeetingForm defaults={{ now: toKstLocalInput(new Date()) }} />

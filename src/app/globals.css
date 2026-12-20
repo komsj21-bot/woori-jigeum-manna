@@ -1,24 +1,25 @@
 @import "tailwindcss";
 
 /*
- * 디자인 원칙: 흰 배경, 큰 글자, 넉넉한 여백, 연회색 면, 하나의 포인트 컬러(파랑).
+ * 디자인 원칙: 절제된 무채색, 차분한 포인트 컬러 하나(딥 인디고),
+ * 얇은 선과 작은 라운드, 촘촘한 글자 위계.
  */
 @theme {
-  --color-brand-50: #eef4ff;
-  --color-brand-100: #dbe7ff;
-  --color-brand-200: #b8cfff;
-  --color-brand-300: #8fb2ff;
-  --color-brand-500: #2f6bff;
-  --color-brand-600: #1f57e6;
-  --color-brand-700: #1846bd;
+  --color-brand-50: #f2f4f9;
+  --color-brand-100: #e3e8f2;
+  --color-brand-200: #c5cfe3;
+  --color-brand-300: #9cabcb;
+  --color-brand-500: #34497f;
+  --color-brand-600: #2a3c6b;
+  --color-brand-700: #213056;
 
-  --color-ink: #191f28; /* 본문 진한 글자 */
-  --color-ink-2: #4e5968; /* 보조 글자 */
-  --color-ink-3: #8b95a1; /* 흐린 글자 */
-  --color-ink-4: #b0b8c1; /* 아주 흐린 글자 */
-  --color-line: #e5e8eb;
-  --color-fill: #f2f4f6; /* 연회색 면 */
-  --color-fill-2: #f9fafb;
+  --color-ink: #141518; /* 본문 진한 글자 */
+  --color-ink-2: #46494f; /* 보조 글자 */
+  --color-ink-3: #8a8e95; /* 흐린 글자 */
+  --color-ink-4: #b9bcc2; /* 아주 흐린 글자 */
+  --color-line: #e8e9eb;
+  --color-fill: #f4f4f5; /* 연회색 면 */
+  --color-fill-2: #fafafa;
 
   --color-kakao: #fee500;
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
@@ -33,38 +34,39 @@ body {
   background: #ffffff;
   color: var(--color-ink);
   font-family: var(--font-sans);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+  font-feature-settings: "tnum" 0;
 }
 
 @utility card {
-  @apply rounded-3xl bg-fill-2 p-5;
+  @apply rounded-xl border border-line bg-white p-5;
 }
 @utility label {
-  @apply mb-2 block text-[15px] font-semibold text-ink-2;
+  @apply mb-2 block text-[13px] font-medium text-ink-3;
 }
 @utility input {
-  @apply w-full rounded-2xl border-0 bg-fill px-4 py-3.5 text-[16px] text-ink outline-none ring-2 ring-transparent transition placeholder:text-ink-4 focus:bg-white focus:ring-brand-500;
+  @apply w-full rounded-[10px] border border-line bg-white px-3.5 py-3 text-[15px] text-ink outline-none transition placeholder:text-ink-4 focus:border-ink;
 }
 @utility btn {
-  @apply inline-flex items-center justify-center gap-1.5 rounded-2xl px-5 py-3.5 text-[16px] font-semibold transition-all duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40;
+  @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-5 py-3 text-[15px] font-semibold transition-all duration-150 active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-40;
 }
 @utility btn-primary {
-  @apply btn bg-brand-500 text-white hover:bg-brand-600;
+  @apply btn bg-ink text-white hover:bg-black;
 }
 @utility btn-soft {
-  @apply btn bg-brand-50 text-brand-600 hover:bg-brand-100;
+  @apply btn border border-line bg-white text-ink hover:bg-fill-2;
 }
 @utility btn-outline {
-  @apply btn bg-fill text-ink-2 hover:bg-line;
+  @apply btn border border-line bg-white text-ink-2 hover:bg-fill-2;
 }
 @utility btn-danger {
-  @apply btn bg-red-50 text-red-500 hover:bg-red-100;
+  @apply btn border border-line bg-white text-red-600 hover:bg-red-50/50;
 }
 @utility chip {
-  @apply inline-flex items-center rounded-lg px-2 py-1 text-[12px] font-semibold;
+  @apply inline-flex items-center rounded-md border border-line px-1.5 py-[3px] text-[11px] font-medium leading-none text-ink-2;
 }
 @utility divider {
-  @apply -mx-5 h-3 bg-fill;
+  @apply h-px bg-line;
 }
 @utility no-scrollbar {
   scrollbar-width: none;

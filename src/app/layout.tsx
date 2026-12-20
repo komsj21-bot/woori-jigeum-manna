@@ -4,6 +4,7 @@ import { unstable_rethrow } from "next/navigation";
 import { getCurrentUser, isAdmin } from "@/lib/session";
 import { db } from "@/lib/db";
 import { Avatar } from "@/components/Avatar";
+import { Icon } from "@/components/Icons";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 
@@ -36,44 +37,38 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="ko" className="h-full antialiased">
       <body className="min-h-full bg-white">
         <div className="mx-auto flex min-h-screen max-w-md flex-col bg-white">
-          <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-white/95 px-5 backdrop-blur">
-            <Link href="/" className="text-[19px] font-bold tracking-tight text-ink">
+          <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line/70 bg-white/90 px-5 backdrop-blur">
+            <Link href="/" className="flex items-center gap-1.5 text-[16px] font-semibold tracking-tight text-ink">
+              <span className="h-2 w-2 rounded-full bg-brand-500" aria-hidden />
               우리 지금 만나
             </Link>
             <nav className="flex items-center gap-1 text-[15px] font-medium text-ink-2">
               {user ? (
                 <>
                   {isAdmin(user) && (
-                    <Link href="/admin" className="rounded-xl px-2.5 py-1.5 text-[14px] text-ink-3 hover:bg-fill">
+                    <Link href="/admin" className="rounded-lg px-2.5 py-1.5 text-[13px] text-ink-3 hover:bg-fill">
                       관리
                     </Link>
                   )}
-                  <Link href="/notifications" className="relative rounded-xl p-2 hover:bg-fill" aria-label="알림">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="#b0b8c1" aria-hidden>
-                      <path d="M12 2.5a6.5 6.5 0 0 0-6.5 6.5v3.6c0 .7-.2 1.4-.6 2l-1.1 1.7A1.2 1.2 0 0 0 4.8 18h14.4a1.2 1.2 0 0 0 1-1.7l-1.1-1.7c-.4-.6-.6-1.3-.6-2V9A6.5 6.5 0 0 0 12 2.5Z" />
-                      <path d="M9.2 19.5a2.9 2.9 0 0 0 5.6 0H9.2Z" />
-                    </svg>
-                    {unread > 0 && (
-                      <span className="absolute right-1 top-1 min-w-[16px] rounded-full bg-red-500 px-1 text-center text-[10px] font-bold leading-[16px] text-white ring-2 ring-white">
-                        {unread > 99 ? "99+" : unread}
-                      </span>
-                    )}
+                  <Link href="/notifications" className="relative rounded-lg p-2 hover:bg-fill" aria-label="알림">
+                    <Icon name="bell" size={22} className="text-ink-2" />
+                    {unread > 0 && <span className="absolute right-2 top-2 h-[7px] w-[7px] rounded-full bg-brand-500 ring-2 ring-white" aria-label={`읽지 않은 알림 ${unread}개`} />}
                   </Link>
                   <Link href="/me" className="rounded-full p-1 hover:bg-fill" aria-label="내 정보">
                     <Avatar src={user.profileImage} name={user.nickname} size={28} />
                   </Link>
                 </>
               ) : (
-                <Link href="/login" className="rounded-xl bg-fill px-3.5 py-2 text-[14px] font-semibold text-ink-2">
+                <Link href="/login" className="rounded-lg border border-line px-3 py-1.5 text-[13px] font-medium text-ink">
                   로그인
                 </Link>
               )}
             </nav>
           </header>
-          <main className="flex-1 px-5 pb-32 pt-2">
+          <main className="flex-1 px-5 pb-32 pt-1">
             {loadError ? (
-              <div className="rounded-3xl bg-red-50 p-5 text-sm text-red-600">
-                <p className="font-bold">서버에서 데이터를 불러오지 못했어요.</p>
+              <div className="mt-6 rounded-xl border border-red-200 p-4 text-sm text-red-600">
+                <p className="font-semibold">서버에서 데이터를 불러오지 못했어요.</p>
                 <p className="mt-2 whitespace-pre-wrap break-all font-mono text-xs">{loadError}</p>
               </div>
             ) : (

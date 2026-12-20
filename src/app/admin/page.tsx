@@ -46,26 +46,26 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     )?._count ?? 1;
 
   return (
-    <div className="space-y-5 pt-4">
-      <h1 className="text-[26px] font-bold tracking-tight">관리자</h1>
+    <div className="space-y-5 pt-7">
+      <h1 className="text-[22px] font-semibold tracking-[-0.03em]">관리자</h1>
       <div className="grid grid-cols-3 gap-2 text-center">
         {[
           ["회원", stats[0]],
           ["전체 모임", stats[1]],
           ["모집 중", stats[2]],
         ].map(([l, v]) => (
-          <div key={l} className="rounded-2xl bg-fill-2 p-4">
+          <div key={l} className="rounded-xl border border-line p-4">
             <p className="text-[13px] text-ink-3">{l}</p>
-            <p className="mt-1 text-[22px] font-bold">{v}</p>
+            <p className="mt-1 text-[20px] font-semibold tabular-nums">{v}</p>
           </div>
         ))}
       </div>
 
-      <div className="flex rounded-2xl bg-fill p-1">
-        <Link href="/admin" className={`flex-1 rounded-xl py-2.5 text-center text-[15px] font-semibold ${status !== "DONE" ? "bg-white text-ink shadow-[0_1px_3px_rgba(0,0,0,0.08)]" : "text-ink-3"}`}>
+      <div className="flex gap-5 border-b border-line">
+        <Link href="/admin" className={`-mb-px border-b-2 pb-2.5 text-[15px] font-semibold ${status !== "DONE" ? "border-ink text-ink" : "border-transparent text-ink-4"}`}>
           처리 대기 {openCount}
         </Link>
-        <Link href="/admin?status=DONE" className={`flex-1 rounded-xl py-2.5 text-center text-[15px] font-semibold ${status === "DONE" ? "bg-white text-ink shadow-[0_1px_3px_rgba(0,0,0,0.08)]" : "text-ink-3"}`}>
+        <Link href="/admin?status=DONE" className={`-mb-px border-b-2 pb-2.5 text-[15px] font-semibold ${status === "DONE" ? "border-ink text-ink" : "border-transparent text-ink-4"}`}>
           처리 완료
         </Link>
       </div>
@@ -74,14 +74,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         {reports.map((r) => {
           const target = r.targetType === "USER" ? r.reportedUser : r.meeting?.host;
           return (
-            <li key={r.id} className="space-y-2.5 rounded-3xl bg-fill-2 p-5 text-[14px]">
+            <li key={r.id} className="space-y-2.5 rounded-xl border border-line p-4 text-[14px]">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className={`chip ${r.targetType === "USER" ? "bg-brand-50 text-brand-600" : "bg-white text-ink-2"}`}>
+                <span className={`chip ${r.targetType === "USER" ? "border-brand-200 text-brand-600" : "text-ink-2"}`}>
                   {r.targetType === "USER" ? "회원 신고" : "모임 신고"}
                 </span>
-                <span className="chip bg-red-50 text-red-600">{r.reason}</span>
-                <span className="chip bg-white text-ink-2">누적 {countFor(r)}건</span>
-                <span className="chip bg-white text-ink-3">{STATUS_LABEL[r.status]}</span>
+                <span className="chip border-red-200 text-red-600">{r.reason}</span>
+                <span className="chip text-ink-2">누적 {countFor(r)}건</span>
+                <span className="chip text-ink-3">{STATUS_LABEL[r.status]}</span>
               </div>
               {r.targetType === "USER" ? (
                 <p>
@@ -111,20 +111,20 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 {r.meeting && (
                   <>
                     <form action={adminSetMeetingHidden.bind(null, r.meeting.id, !r.meeting.isHidden)}>
-                      <button className="rounded-xl px-3 py-2 text-[13px] font-semibold bg-white">
+                      <button className="rounded-lg border border-line px-2.5 py-1.5 text-[12px] font-medium">
                         {r.meeting.isHidden ? "모임 숨김 해제" : "모임 숨기기"}
                       </button>
                     </form>
                     {r.meeting.status !== "CANCELED" && (
                       <form action={adminCancelMeeting.bind(null, r.meeting.id)}>
-                        <button className="rounded-xl px-3 py-2 text-[13px] font-semibold text-red-600 bg-white">모임 강제 취소</button>
+                        <button className="rounded-lg border border-line px-2.5 py-1.5 text-[12px] font-medium text-red-600 bg-white">모임 강제 취소</button>
                       </form>
                     )}
                   </>
                 )}
                 {target && (
                   <form action={adminSetUserBanned.bind(null, target.id, !target.isBanned)}>
-                    <button className={`rounded-xl px-3 py-2 text-[13px] font-semibold bg-white ${target.isBanned ? "text-ink-2" : "text-red-500"}`}>
+                    <button className={`rounded-lg border border-line px-2.5 py-1.5 text-[12px] font-medium ${target.isBanned ? "text-ink-2" : "text-red-500"}`}>
                       {target.isBanned ? `${target.nickname} 제한 해제` : `${target.nickname} 이용 제한`}
                     </button>
                   </form>
@@ -133,11 +133,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
               {r.status === "OPEN" ? (
                 <form className="flex gap-1.5">
-                  <input name="adminMemo" className="input bg-white py-2.5 text-[14px]" placeholder="처리 메모 (선택)" />
-                  <button formAction={adminUpdateReport.bind(null, r.id, "DISMISSED")} className="shrink-0 rounded-xl px-3 text-[13px] font-semibold bg-white">
+                  <input name="adminMemo" className="input py-2 text-[13px]" placeholder="처리 메모 (선택)" />
+                  <button formAction={adminUpdateReport.bind(null, r.id, "DISMISSED")} className="shrink-0 rounded-lg border border-line px-2.5 text-[12px] font-medium">
                     문제 없음
                   </button>
-                  <button formAction={adminUpdateReport.bind(null, r.id, "RESOLVED")} className="shrink-0 rounded-xl bg-ink px-3 text-[13px] font-semibold text-white">
+                  <button formAction={adminUpdateReport.bind(null, r.id, "RESOLVED")} className="shrink-0 rounded-lg bg-ink px-2.5 text-[12px] font-medium text-white">
                     조치 완료
                   </button>
                 </form>

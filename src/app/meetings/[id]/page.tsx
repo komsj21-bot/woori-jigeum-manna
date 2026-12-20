@@ -7,6 +7,7 @@ import { categoryOf } from "@/lib/constants";
 import { formatDate, formatDateTime, formatTime, sameKstDay } from "@/lib/time";
 import { isJoinOpen, meetingPhase } from "@/lib/meeting";
 import { ageOf, formatAgeRange } from "@/lib/age";
+import { Icon } from "@/components/Icons";
 import { Avatar } from "@/components/Avatar";
 import { ModeChip, PhaseChip } from "@/components/MeetingCard";
 import {
@@ -66,19 +67,21 @@ export default async function MeetingPage({ params }: Props) {
 
   return (
     <div>
-      {m.isHidden && <p className="mb-3 rounded-2xl bg-red-50 px-4 py-3 text-[14px] text-red-500">관리자에 의해 숨김 처리된 모임이에요.</p>}
+      {m.isHidden && <p className="mb-3 mt-4 rounded-lg border border-red-200 px-3.5 py-2.5 text-[13px] text-red-600">관리자에 의해 숨김 처리된 모임이에요.</p>}
 
       {/* 상단 */}
-      <section className="pb-6 pt-3">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-fill text-[30px]">{cat.emoji}</div>
-        <div className="mt-4 flex flex-wrap items-center gap-1">
+      <section className="pb-6 pt-6">
+        <div className="flex flex-wrap items-center gap-1">
           <PhaseChip phase={phase} />
           <ModeChip mode={m.mode} />
-          <span className="chip bg-fill text-ink-2">{cat.label}</span>
-          <span className="chip bg-fill text-ink-2">{m.joinType === "APPROVAL" ? "승인제" : "선착순"}</span>
-          {ageRange && <span className="chip bg-fill text-ink-2">{ageRange}</span>}
+          <span className="chip">{m.joinType === "APPROVAL" ? "승인제" : "선착순"}</span>
+          {ageRange && <span className="chip">{ageRange}</span>}
         </div>
-        <h1 className="mt-2 text-[24px] font-bold leading-[1.4] tracking-tight">{m.title}</h1>
+        <p className="mt-4 flex items-center gap-1.5 text-[13px] font-medium text-ink-3">
+          <Icon name={cat.value} size={15} />
+          {cat.label}
+        </p>
+        <h1 className="mt-1 text-[22px] font-semibold leading-[1.4] tracking-[-0.03em]">{m.title}</h1>
         <div className="mt-4 flex items-center gap-3">
           <Avatar src={m.host.profileImage} name={m.host.nickname} size={40} />
           <div className="min-w-0 flex-1">
@@ -90,26 +93,26 @@ export default async function MeetingPage({ params }: Props) {
       </section>
 
       {m.status === "CANCELED" && (
-        <div className="mb-6 rounded-3xl bg-red-50 p-5">
-          <p className="text-[16px] font-bold text-red-500">취소된 모임이에요</p>
-          {m.cancelReason && <p className="mt-1 text-[14px] text-red-400">{m.cancelReason}</p>}
+        <div className="mb-6 rounded-xl border border-red-200 px-4 py-3.5">
+          <p className="text-[14px] font-semibold text-red-600">취소된 모임이에요</p>
+          {m.cancelReason && <p className="mt-0.5 text-[13px] text-ink-3">{m.cancelReason}</p>}
         </div>
       )}
 
       <div className="divider" />
 
       {/* 일정, 장소 */}
-      <section className="space-y-6 py-7">
+      <section className="space-y-6 py-6">
         <div>
-          <h2 className="mb-3 text-[19px] font-bold">
+          <h2 className="mb-3 text-[16px] font-semibold">
             일정{m.dates.length > 1 && <span className="ml-1 text-brand-500">{m.dates.length}회</span>}
           </h2>
-          <ul className="space-y-2">
+          <ul className="rounded-xl border border-line px-4">
             {m.dates.map((d, i) => (
-              <li key={d.id} className={`flex items-center gap-3 rounded-2xl bg-fill-2 px-4 py-3.5 ${d.startsAt < now ? "opacity-40" : ""}`}>
-                {m.dates.length > 1 && <span className="w-9 shrink-0 text-[13px] font-semibold text-ink-3">{i + 1}회</span>}
+              <li key={d.id} className={`flex items-center gap-3 border-b border-line py-3 last:border-0 ${d.startsAt < now ? "opacity-40" : ""}`}>
+                {m.dates.length > 1 && <span className="w-8 shrink-0 text-[12px] font-medium tabular-nums text-ink-3">{String(i + 1).padStart(2, "0")}</span>}
                 <div className="min-w-0">
-                  <p className="text-[16px] font-semibold">
+                  <p className="text-[15px] font-medium tabular-nums">
                     {formatDate(d.startsAt)} {formatTime(d.startsAt)}
                     {d.endsAt && (sameKstDay(d.startsAt, d.endsAt) ? ` ~ ${formatTime(d.endsAt)}` : ` ~ ${formatDate(d.endsAt)} ${formatTime(d.endsAt)}`)}
                   </p>
@@ -120,7 +123,7 @@ export default async function MeetingPage({ params }: Props) {
           </ul>
         </div>
 
-        <dl className="space-y-4 text-[15px]">
+        <dl className="space-y-3.5 text-[14px]">
           {m.mode === "OFFLINE" ? (
             <Info label="장소">
               <p className="font-semibold">{m.placeName}</p>
@@ -129,7 +132,7 @@ export default async function MeetingPage({ params }: Props) {
                 {m.placeAddress && ` · ${m.placeAddress}`}
               </p>
               {m.placeAddress && (
-                <a href={`https://map.naver.com/p/search/${encodeURIComponent(m.placeAddress)}`} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[14px] font-semibold text-brand-500">
+                <a href={`https://map.naver.com/p/search/${encodeURIComponent(m.placeAddress)}`} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[13px] font-medium text-brand-500 underline underline-offset-4">
                   지도 보기
                 </a>
               )}
@@ -139,7 +142,7 @@ export default async function MeetingPage({ params }: Props) {
               <p className="font-semibold">{m.onlinePlatform}</p>
               {m.onlineUrl &&
                 (canSeePrivate ? (
-                  <a href={m.onlineUrl} target="_blank" rel="noreferrer" className="break-all text-[14px] font-semibold text-brand-500">
+                  <a href={m.onlineUrl} target="_blank" rel="noreferrer" className="break-all text-[13px] font-medium text-brand-500 underline underline-offset-4">
                     접속 링크 열기
                   </a>
                 ) : (
@@ -158,15 +161,15 @@ export default async function MeetingPage({ params }: Props) {
       <div className="divider" />
 
       {/* 참가 인원 */}
-      <section className="py-7">
+      <section className="py-6">
         <div className="flex items-end justify-between">
-          <h2 className="text-[19px] font-bold">
+          <h2 className="text-[16px] font-semibold">
             참가 인원 <span className="text-brand-500">{approved.length}</span>
-            <span className="text-ink-4">/{m.maxMembers}</span>
+            <span className="font-normal text-ink-3"> / {m.maxMembers}</span>
           </h2>
           <span className="text-[13px] text-ink-3">최소 {m.minMembers}명</span>
         </div>
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-fill">
+        <div className="mt-3 h-1 overflow-hidden rounded-full bg-fill">
           <div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${pct}%` }} />
         </div>
         <p className="mt-2 text-[13px] text-ink-3">
@@ -184,7 +187,7 @@ export default async function MeetingPage({ params }: Props) {
               <Avatar src={p.user.profileImage} name={p.user.nickname} size={36} />
               <span className="flex-1 text-[15px] font-medium">
                 {p.user.nickname}
-                {p.userId === m.hostId && <span className="ml-1.5 text-[13px] font-semibold text-brand-500">모임장</span>}
+                {p.userId === m.hostId && <span className="ml-1.5 rounded border border-line px-1 py-px text-[11px] font-medium text-ink-3">모임장</span>}
               </span>
               {user && p.userId !== user.id && p.userId !== m.hostId && <ReportButton targetType="USER" reportedUserId={p.userId} meetingId={m.id} />}
             </li>
@@ -192,9 +195,9 @@ export default async function MeetingPage({ params }: Props) {
         </ul>
 
         {isHost && pending.length > 0 && (
-          <div className="mt-4 rounded-3xl bg-brand-50/60 p-5">
-            <h3 className="mb-2 text-[16px] font-bold">
-              승인을 기다리고 있어요 <span className="text-brand-500">{pending.length}</span>
+          <div className="mt-5 rounded-xl border border-brand-200 bg-brand-50/50 px-4 py-3">
+            <h3 className="mb-1 text-[14px] font-semibold">
+              승인 대기 <span className="text-brand-500">{pending.length}</span>
             </h3>
             <ul>
               {pending.map((p) => (
@@ -220,17 +223,17 @@ export default async function MeetingPage({ params }: Props) {
       <div className="divider" />
 
       {/* 소개 */}
-      <section className="py-7">
-        <h2 className="mb-3 text-[19px] font-bold">모임 소개</h2>
-        <p className="whitespace-pre-wrap text-[16px] leading-[1.7] text-ink-2">{m.description}</p>
+      <section className="py-6">
+        <h2 className="mb-3 text-[16px] font-semibold">모임 소개</h2>
+        <p className="whitespace-pre-wrap text-[15px] leading-[1.75] text-ink-2">{m.description}</p>
       </section>
 
       {/* 모임장/참가자 관리 */}
       {m.status !== "CANCELED" && (isHost || mine?.status === "APPROVED" || mine?.status === "PENDING") && (
         <>
           <div className="divider" />
-          <section className="space-y-2 py-7">
-            <h2 className="mb-3 text-[19px] font-bold">{isHost ? "모임 관리" : "내 참가"}</h2>
+          <section className="space-y-2 py-6">
+            <h2 className="mb-3 text-[16px] font-semibold">{isHost ? "모임 관리" : "내 참가"}</h2>
             {isHost ? (
               <>
                 <Link href={`/meetings/${m.id}/edit`} className="btn-outline w-full">
@@ -257,7 +260,7 @@ export default async function MeetingPage({ params }: Props) {
           m.status === "CANCELED" ? (
             <Disabled>취소된 모임이에요</Disabled>
           ) : (
-            <Link href={`/login?next=/meetings/${m.id}`} className="btn w-full bg-kakao py-4 text-[17px] text-ink">
+            <Link href={`/login?next=/meetings/${m.id}`} className="btn w-full bg-kakao py-3.5 text-ink">
               카카오로 로그인하고 참가하기
             </Link>
           )
@@ -296,7 +299,7 @@ export default async function MeetingPage({ params }: Props) {
 function Info({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex gap-4">
-      <dt className="w-16 shrink-0 text-ink-3">{label}</dt>
+      <dt className="w-16 shrink-0 text-[13px] leading-[21px] text-ink-3">{label}</dt>
       <dd className="min-w-0 flex-1">{children}</dd>
     </div>
   );
@@ -304,7 +307,7 @@ function Info({ label, children }: { label: string; children: React.ReactNode })
 
 function Disabled({ children }: { children: React.ReactNode }) {
   return (
-    <button className="btn w-full bg-fill py-4 text-[16px] text-ink-3" disabled style={{ opacity: 1 }}>
+    <button className="btn w-full border border-line bg-fill-2 py-3.5 text-[14px] font-medium text-ink-3" disabled style={{ opacity: 1 }}>
       {children}
     </button>
   );
@@ -312,7 +315,7 @@ function Disabled({ children }: { children: React.ReactNode }) {
 
 function OpenChat({ url }: { url: string }) {
   return (
-    <a href={url} target="_blank" rel="noreferrer" className="btn w-full bg-kakao py-4 text-[17px] text-ink">
+    <a href={url} target="_blank" rel="noreferrer" className="btn w-full bg-kakao py-3.5 text-ink">
       오픈채팅방 들어가기
     </a>
   );

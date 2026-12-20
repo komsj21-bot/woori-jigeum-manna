@@ -30,7 +30,7 @@ export function ProfileForm({
           ].map(([v, l]) => (
             <label key={l} className="flex-1 cursor-pointer">
               <input type="radio" name="gender" value={v} defaultChecked={(user.gender ?? "") === v} className="peer sr-only" />
-              <span className="block rounded-2xl bg-fill py-3.5 text-center text-[15px] font-semibold text-ink-2 ring-2 ring-transparent transition peer-checked:bg-brand-50 peer-checked:text-brand-600 peer-checked:ring-brand-500">
+              <span className="block rounded-[10px] border border-line py-3 text-center text-[14px] font-medium text-ink-2 transition peer-checked:border-ink peer-checked:bg-ink peer-checked:text-white">
                 {l}
               </span>
             </label>
@@ -40,7 +40,7 @@ export function ProfileForm({
       </div>
       <div>
         <label className="label" htmlFor="birthYear">출생연도</label>
-        <select id="birthYear" name="birthYear" className="input appearance-none" defaultValue={user.birthYear ?? ""}>
+        <select id="birthYear" name="birthYear" className="input" defaultValue={user.birthYear ?? ""}>
           <option value="">선택 안 함</option>
           {years.map((y) => (
             <option key={y} value={y}>
@@ -54,18 +54,18 @@ export function ProfileForm({
         <label className="label" htmlFor="bio">한 줄 소개</label>
         <input id="bio" name="bio" className="input" maxLength={200} defaultValue={user.bio ?? ""} placeholder="예) 주말마다 산에 가는 직장인" />
       </div>
-      <label className="flex cursor-pointer items-center justify-between rounded-2xl bg-fill px-4 py-4">
+      <label className="flex cursor-pointer items-center justify-between rounded-xl border border-line px-4 py-3.5">
         <span>
-          <span className="block text-[16px] font-semibold">카카오톡 알림</span>
+          <span className="block text-[14px] font-semibold">카카오톡 알림</span>
           <span className="text-[13px] text-ink-3">나와의 채팅으로 모임 소식을 받아요</span>
         </span>
         <input type="checkbox" name="notifyByKakao" defaultChecked={user.notifyByKakao} className="peer sr-only" />
-        <span className="relative h-7 w-12 shrink-0 rounded-full bg-ink-4 transition after:absolute after:left-1 after:top-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition peer-checked:bg-brand-500 peer-checked:after:translate-x-5" aria-hidden />
+        <span className="relative h-6 w-10 shrink-0 rounded-full bg-line transition after:absolute after:left-1 after:top-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:transition peer-checked:bg-ink peer-checked:after:translate-x-4" aria-hidden />
       </label>
       <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md bg-white px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-3">
-        {state?.error && <p className="mb-2 rounded-2xl bg-red-50 px-4 py-3 text-[14px] font-medium text-red-500">{state.error}</p>}
-        {state?.ok && <p className="mb-2 rounded-2xl bg-brand-50 px-4 py-3 text-[14px] font-medium text-brand-600">{state.ok}</p>}
-        <button className="btn-primary w-full py-4 text-[17px]" disabled={pending}>
+        {state?.error && <p className="mb-2 rounded-lg border border-red-200 px-3.5 py-2.5 text-[13px] font-medium text-red-600">{state.error}</p>}
+        {state?.ok && <p className="mb-2 rounded-lg border border-brand-200 bg-brand-50/60 px-3.5 py-2.5 text-[13px] font-medium text-brand-600">{state.ok}</p>}
+        <button className="btn-primary w-full py-3.5" disabled={pending}>
           {pending ? "저장하고 있어요…" : "저장하기"}
         </button>
       </div>

@@ -17,33 +17,41 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="flex min-h-[calc(100vh-10rem)] flex-col">
-      <div className="flex-1 pt-10">
-        <h1 className="text-[28px] font-bold leading-[1.35] tracking-tight">
+      <div className="flex-1 pt-14">
+        <p className="text-[12px] font-medium tracking-[0.08em] text-brand-500">WOORI JIGEUM MANNA</p>
+        <h1 className="mt-3 text-[26px] font-semibold leading-[1.35] tracking-[-0.03em]">
           함께할 사람을
           <br />
           지금 만나 보세요
         </h1>
-        <p className="mt-3 text-[16px] leading-relaxed text-ink-3">
+        <p className="mt-4 text-[14px] leading-relaxed text-ink-3">
           카카오 계정으로 바로 시작할 수 있어요.
           <br />
           참가·확정·취소 소식은 카톡으로 알려 드릴게요.
         </p>
-        <div className="mt-12 flex justify-center text-[88px]">👋</div>
+        <ul className="mt-12 space-y-3 border-t border-line pt-6 text-[14px] text-ink-2">
+          {["독서, 등산, 와인, 전시회까지 취향별 모임", "오프라인과 온라인 모임 모두", "참가·확정·취소 소식은 카카오톡으로"].map((t) => (
+            <li key={t} className="flex items-center gap-2.5">
+              <span className="h-1 w-1 rounded-full bg-brand-500" />
+              {t}
+            </li>
+          ))}
+        </ul>
       </div>
 
       {sp.error && (
-        <div className="mb-3 rounded-2xl bg-red-50 px-4 py-3 text-[14px] text-red-500">
+        <div className="mb-3 rounded-lg border border-red-200 px-3.5 py-2.5 text-[13px] text-red-600">
           <p className="font-medium">{ERRORS[sp.error] ?? "로그인에 실패했어요."}</p>
           {sp.detail && <p className="mt-1 break-all font-mono text-[12px] text-red-400">{sp.detail}</p>}
         </div>
       )}
-      <a href={`/api/auth/kakao?next=${encodeURIComponent(next)}`} className="btn w-full bg-kakao py-4 text-[17px] text-ink">
+      <a href={`/api/auth/kakao?next=${encodeURIComponent(next)}`} className="btn w-full bg-kakao py-3.5 text-ink">
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden>
           <path fill="#191919" d="M12 3C6.48 3 2 6.48 2 10.8c0 2.78 1.86 5.22 4.66 6.6l-.95 3.48c-.08.3.26.54.52.37l4.13-2.74c.54.06 1.08.09 1.64.09 5.52 0 10-3.48 10-7.8S17.52 3 12 3z" />
         </svg>
         카카오로 시작하기
       </a>
-      <p className="mt-3 text-center text-[13px] text-ink-4">로그인할 때 &lsquo;카카오톡 메시지 전송&rsquo;에 동의하면 카톡 알림을 받아요</p>
+      <p className="mt-3 text-center text-[12px] text-ink-3">로그인할 때 &lsquo;카카오톡 메시지 전송&rsquo;에 동의하면 카톡 알림을 받아요</p>
       {devLogin && (
         <div className="mt-6 flex flex-wrap justify-center gap-2 text-[13px] text-ink-3">
           <span>개발용</span>

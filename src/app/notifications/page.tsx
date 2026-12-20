@@ -15,22 +15,22 @@ export default async function NotificationsPage() {
   });
   const unread = items.some((n) => !n.readAt);
   return (
-    <div className="pt-4">
+    <div className="pt-7">
       <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-[26px] font-bold tracking-tight">알림</h1>
+        <h1 className="text-[22px] font-semibold tracking-[-0.03em]">알림</h1>
         {unread && (
           <form action={markAllRead}>
-            <button className="text-[14px] font-medium text-ink-3">모두 읽음</button>
+            <button className="text-[13px] text-ink-3">모두 읽음</button>
           </form>
         )}
       </div>
-      <ul className="-mx-2">
+      <ul className="border-t border-line">
         {items.map((n) => (
           <li key={n.id}>
-            <Link href={n.meetingId ? `/meetings/${n.meetingId}` : "#"} className="flex gap-3 rounded-2xl px-2 py-4 active:bg-fill-2">
-              <span className={`mt-2 h-2 w-2 shrink-0 rounded-full ${n.readAt ? "bg-transparent" : "bg-brand-500"}`} />
+            <Link href={n.meetingId ? `/meetings/${n.meetingId}` : "#"} className="flex gap-3 border-b border-line py-4 active:bg-fill-2">
+              <span className={`mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full ${n.readAt ? "bg-transparent" : "bg-brand-500"}`} />
               <span className="min-w-0 flex-1">
-                <span className={`block text-[15px] leading-relaxed ${n.readAt ? "text-ink-3" : "font-medium text-ink"}`}>{n.message}</span>
+                <span className={`block text-[14px] leading-relaxed ${n.readAt ? "text-ink-3" : "font-medium text-ink"}`}>{n.message}</span>
                 <span className="mt-1 block text-[13px] text-ink-4">{formatDateTime(n.createdAt)}</span>
               </span>
             </Link>

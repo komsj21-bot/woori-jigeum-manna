@@ -41,30 +41,28 @@ export default async function MyPage({ searchParams }: { searchParams: Promise<{
 
   return (
     <div>
-      <section className="flex items-center gap-4 pb-6 pt-4">
-        <Avatar src={user.profileImage} name={user.nickname} size={60} />
+      <section className="flex items-center gap-4 pb-6 pt-7">
+        <Avatar src={user.profileImage} name={user.nickname} size={52} />
         <div className="min-w-0 flex-1">
-          <p className="text-[22px] font-bold">{user.nickname}</p>
-          <p className="truncate text-[14px] text-ink-3">
+          <p className="text-[19px] font-semibold tracking-tight">{user.nickname}</p>
+          <p className="truncate text-[13px] text-ink-3">
             {user.gender ? (user.gender === "MALE" ? "남성" : "여성") : "성별 미설정"}
             {user.birthYear && ` · ${user.birthYear}년생`}
             {user.bio && ` · ${user.bio}`}
           </p>
         </div>
-        <Link href="/me/profile" className="rounded-xl bg-fill px-3.5 py-2 text-[14px] font-semibold text-ink-2">
+        <Link href="/me/profile" className="rounded-lg border border-line px-3 py-1.5 text-[13px] font-medium text-ink-2">
           수정
         </Link>
       </section>
 
       {!user.talkMessageAllowed && (
-        <p className="mb-5 rounded-2xl bg-brand-50 px-4 py-3.5 text-[14px] leading-relaxed text-brand-600">
+        <p className="mb-6 rounded-lg border border-brand-200 bg-brand-50/50 px-3.5 py-3 text-[13px] leading-relaxed text-brand-600">
           카톡 알림을 받으려면 로그아웃 후 다시 로그인하면서 &lsquo;카카오톡 메시지 전송&rsquo;에 동의해 주세요.
         </p>
       )}
 
-      <div className="divider" />
-
-      <div className="mt-6 flex rounded-2xl bg-fill p-1">
+      <div className="mt-2 flex gap-5 border-b border-line">
         {[
           ["joined", "참가한 모임"],
           ["hosted", "내가 연 모임"],
@@ -72,7 +70,7 @@ export default async function MyPage({ searchParams }: { searchParams: Promise<{
           <Link
             key={v}
             href={`/me?tab=${v}`}
-            className={`flex-1 rounded-xl py-2.5 text-center text-[15px] font-semibold ${tab === v ? "bg-white text-ink shadow-[0_1px_3px_rgba(0,0,0,0.08)]" : "text-ink-3"}`}
+            className={`-mb-px border-b-2 pb-2.5 text-[15px] font-semibold ${tab === v ? "border-ink text-ink" : "border-transparent text-ink-4"}`}
           >
             {l}
           </Link>
@@ -82,7 +80,7 @@ export default async function MyPage({ searchParams }: { searchParams: Promise<{
       <div className="mt-2">
         {meetings.map((m) => (
           <div key={m.id} className="relative">
-            {m.pending && <span className="chip absolute right-0 top-4 z-10 bg-fill text-ink-2">승인 대기</span>}
+            {m.pending && <span className="chip absolute right-0 top-5 z-10 bg-white">승인 대기</span>}
             <MeetingCard m={m} />
           </div>
         ))}

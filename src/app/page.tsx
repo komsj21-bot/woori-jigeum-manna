@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { CATEGORIES, REGIONS } from "@/lib/constants";
 import { meetingPhase, sweepExpiredMeetings } from "@/lib/meeting";
 import { MeetingCard, type MeetingCardData } from "@/components/MeetingCard";
+import { Icon } from "@/components/Icons";
 import type { Prisma } from "@/generated/prisma/client";
 
 type SP = { mode?: string; cat?: string; region?: string; q?: string; all?: string };
@@ -56,31 +57,28 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
   };
 
   const chip = (active: boolean) =>
-    `shrink-0 rounded-full px-3.5 py-2 text-[14px] font-semibold transition ${active ? "bg-ink text-white" : "bg-fill text-ink-2"}`;
+    `shrink-0 rounded-full border px-3 py-1.5 text-[13px] font-medium transition ${active ? "border-ink bg-ink text-white" : "border-line bg-white text-ink-2"}`;
 
   return (
     <div>
-      <section className="pb-5 pt-4">
-        <h1 className="text-[26px] font-bold leading-[1.35] tracking-tight">
-          함께할 사람,
+      <section className="pb-6 pt-7">
+        <p className="text-[12px] font-medium tracking-[0.08em] text-brand-500">WOORI JIGEUM MANNA</p>
+        <h1 className="mt-2 text-[24px] font-semibold leading-[1.35] tracking-[-0.03em]">
+          취향이 맞는 사람과,
           <br />
           지금 만나요
         </h1>
-        <p className="mt-2 text-[15px] text-ink-3">독서, 등산, 스터디, 와인, 전시회, 운동까지</p>
       </section>
 
-      <form action="/" className="relative mb-4">
+      <form action="/" className="relative mb-5">
         {sp.mode && <input type="hidden" name="mode" value={sp.mode} />}
         {sp.cat && <input type="hidden" name="cat" value={sp.cat} />}
         {sp.region && <input type="hidden" name="region" value={sp.region} />}
-        <svg className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8b95a1" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
-          <circle cx="11" cy="11" r="7" />
-          <path d="m20 20-3.5-3.5" />
-        </svg>
-        <input name="q" defaultValue={sp.q} placeholder="어떤 모임을 찾으세요?" className="input pl-11" />
+        <Icon name="search" size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-3" />
+        <input name="q" defaultValue={sp.q} placeholder="모임 이름, 내용으로 검색" className="input bg-fill-2 pl-10" />
       </form>
 
-      <div className="mb-3 flex rounded-2xl bg-fill p-1">
+      <div className="mb-4 flex gap-5 border-b border-line">
         {[
           { v: undefined, l: "전체" },
           { v: "OFFLINE", l: "오프라인" },
@@ -89,45 +87,40 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
           <Link
             key={t.l}
             href={qs({ mode: t.v, region: t.v === "ONLINE" ? undefined : sp.region })}
-            className={`flex-1 rounded-xl py-2.5 text-center text-[15px] font-semibold transition ${sp.mode === t.v ? "bg-white text-ink shadow-[0_1px_3px_rgba(0,0,0,0.08)]" : "text-ink-3"}`}
+            className={`-mb-px border-b-2 pb-2.5 text-[15px] font-semibold transition ${sp.mode === t.v ? "border-ink text-ink" : "border-transparent text-ink-4"}`}
           >
             {t.l}
           </Link>
         ))}
       </div>
 
-      <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 py-1">
+      <div className="no-scrollbar -mx-5 flex gap-1.5 overflow-x-auto px-5">
         <Link href={qs({ cat: undefined })} className={chip(!sp.cat)}>
           전체
         </Link>
         {CATEGORIES.map((c) => (
           <Link key={c.value} href={qs({ cat: c.value })} className={chip(sp.cat === c.value)}>
-            {c.emoji} {c.label}
+            {c.label}
           </Link>
         ))}
       </div>
 
       {sp.mode !== "ONLINE" && (
-        <div className="no-scrollbar -mx-5 mt-1 flex gap-1 overflow-x-auto px-5 py-1">
+        <div className="no-scrollbar -mx-5 mt-2 flex gap-3 overflow-x-auto px-5 py-1.5">
           {[undefined, ...REGIONS].map((r) => (
-            <Link
-              key={r ?? "all"}
-              href={qs({ region: r })}
-              className={`shrink-0 rounded-lg px-2.5 py-1.5 text-[13px] font-medium ${sp.region === r ? "text-brand-600" : "text-ink-3"}`}
-            >
+            <Link key={r ?? "all"} href={qs({ region: r })} className={`shrink-0 text-[13px] ${sp.region === r ? "font-semibold text-ink underline decoration-brand-500 decoration-2 underline-offset-[6px]" : "text-ink-3"}`}>
               {r ?? "전국"}
             </Link>
           ))}
         </div>
       )}
 
-      <div className="divider mt-4" />
-
-      <div className="flex items-center justify-between pb-1 pt-6">
-        <h2 className="text-[19px] font-bold">
-          {sp.all ? "모든 모임" : "모집 중인 모임"} <span className="text-brand-500">{meetings.length}</span>
+      <div className="mt-6 flex items-baseline justify-between border-b border-ink pb-3">
+        <h2 className="text-[15px] font-semibold">
+          {sp.all ? "모든 모임" : "모집 중인 모임"}
+          <span className="ml-1.5 font-normal text-ink-3">{meetings.length}</span>
         </h2>
-        <Link href={qs({ all: sp.all ? undefined : "1" })} className="text-[14px] text-ink-3">
+        <Link href={qs({ all: sp.all ? undefined : "1" })} className="text-[13px] text-ink-3">
           {sp.all ? "진행 예정만" : "지난 모임 포함"}
         </Link>
       </div>
@@ -137,16 +130,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
           <MeetingCard key={m.id} m={m} />
         ))}
         {meetings.length === 0 && (
-          <div className="py-16 text-center">
-            <p className="text-[40px]">🌱</p>
-            <p className="mt-3 text-[17px] font-bold">아직 모임이 없어요</p>
-            <p className="mt-1 text-[15px] text-ink-3">첫 모임을 열어 보세요</p>
+          <div className="py-20 text-center">
+            <p className="text-[15px] font-semibold">아직 열린 모임이 없어요</p>
+            <p className="mt-1 text-[13px] text-ink-3">첫 모임을 열어 보세요</p>
           </div>
         )}
       </div>
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 mx-auto max-w-md bg-gradient-to-t from-white via-white/90 to-transparent px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-8">
-        <Link href="/meetings/new" className="btn-primary pointer-events-auto w-full py-4 text-[17px]">
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 mx-auto max-w-md bg-gradient-to-t from-white via-white/95 to-transparent px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-10">
+        <Link href="/meetings/new" className="btn-primary pointer-events-auto w-full py-3.5">
+          <Icon name="plus" size={18} strokeWidth={2} />
           모임 만들기
         </Link>
       </div>
