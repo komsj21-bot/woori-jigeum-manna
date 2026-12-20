@@ -1,15 +1,16 @@
+// from/to: 커버 그라데이션, ink: 아이콘·글자 색, soft: 칩 배경
 export const CATEGORIES = [
-  { value: "book", label: "독서모임", emoji: "📚" },
-  { value: "hiking", label: "등산", emoji: "⛰️" },
-  { value: "study", label: "스터디", emoji: "✏️" },
-  { value: "wine", label: "와인모임", emoji: "🍷" },
-  { value: "exhibition", label: "전시회·공연", emoji: "🖼️" },
-  { value: "exercise", label: "운동", emoji: "🏃" },
-  { value: "food", label: "맛집·카페", emoji: "🍽️" },
-  { value: "travel", label: "여행", emoji: "✈️" },
-  { value: "hobby", label: "취미·공예", emoji: "🎨" },
-  { value: "networking", label: "네트워킹", emoji: "🤝" },
-  { value: "etc", label: "기타", emoji: "✨" },
+  { value: "book", label: "독서모임", from: "#efe7d8", to: "#cdb995", ink: "#5f4c2c", soft: "#f6f1e7" },
+  { value: "hiking", label: "등산", from: "#e1ece3", to: "#9fbfa8", ink: "#2f5640", soft: "#eef5f0" },
+  { value: "study", label: "스터디", from: "#e4e8f5", to: "#aab6dc", ink: "#33427a", soft: "#eff2fa" },
+  { value: "wine", label: "와인모임", from: "#f3e1e4", to: "#c38f9b", ink: "#6b2638", soft: "#f9eef0" },
+  { value: "exhibition", label: "전시회·공연", from: "#ece5f4", to: "#b9a5d6", ink: "#4f3a78", soft: "#f4f0fa" },
+  { value: "exercise", label: "운동", from: "#fbe8db", to: "#eaa985", ink: "#84401d", soft: "#fdf2eb" },
+  { value: "food", label: "맛집·카페", from: "#f7edd6", to: "#dcb76c", ink: "#6e5110", soft: "#fbf5e8" },
+  { value: "travel", label: "여행", from: "#deeff4", to: "#93c3d6", ink: "#1f5466", soft: "#edf6f9" },
+  { value: "hobby", label: "취미·공예", from: "#f4e4ed", to: "#d0a0bd", ink: "#6c3256", soft: "#f9eff5" },
+  { value: "networking", label: "네트워킹", from: "#e6eaee", to: "#a9b6c1", ink: "#33424f", soft: "#f1f3f5" },
+  { value: "etc", label: "기타", from: "#eeebe6", to: "#c4bdb1", ink: "#4a443b", soft: "#f5f3f0" },
 ] as const;
 
 export type CategoryValue = (typeof CATEGORIES)[number]["value"];

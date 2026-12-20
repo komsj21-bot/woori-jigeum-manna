@@ -3,11 +3,11 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { getCurrentUser, isAdmin } from "@/lib/session";
-import { categoryOf } from "@/lib/constants";
 import { formatDate, formatDateTime, formatTime, sameKstDay } from "@/lib/time";
 import { isJoinOpen, meetingPhase } from "@/lib/meeting";
 import { ageOf, formatAgeRange } from "@/lib/age";
 import { Icon } from "@/components/Icons";
+import { Cover, CategoryPill } from "@/components/Cover";
 import { Avatar } from "@/components/Avatar";
 import { ModeChip, PhaseChip } from "@/components/MeetingCard";
 import {
@@ -53,8 +53,7 @@ export default async function MeetingPage({ params }: Props) {
   const females = approved.filter((p) => p.user.gender === "FEMALE").length;
   const lastDate = m.dates[m.dates.length - 1]?.startsAt;
   const phase = meetingPhase({ ...m, lastDate }, approved.length, now);
-  const cat = categoryOf(m.category);
-
+  
   const isHost = user?.id === m.hostId;
   const mine = user ? await db.participation.findUnique({ where: { meetingId_userId: { meetingId: m.id, userId: user.id } } }) : null;
   const isMember = mine?.status === "APPROVED";
@@ -66,23 +65,25 @@ export default async function MeetingPage({ params }: Props) {
   const ageRange = formatAgeRange(m.ageMin, m.ageMax);
 
   return (
-    <div>
-      {m.isHidden && <p className="mb-3 mt-4 rounded-lg border border-red-200 px-3.5 py-2.5 text-[13px] text-red-600">관리자에 의해 숨김 처리된 모임이에요.</p>}
+    <div className="space-y-3">
+      {/* 커버 */}
+      <Cover category={m.category} className="-mx-5 -mt-1 h-[220px]" iconSize={110}>
+        <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/10 to-transparent" />
+      </Cover>
+
+      {m.isHidden && <p className="rounded-xl bg-red-50 px-4 py-3 text-[13px] text-red-600">관리자에 의해 숨김 처리된 모임이에요.</p>}
 
       {/* 상단 */}
-      <section className="pb-6 pt-6">
+      <section className="card relative -mt-16 rounded-3xl p-6">
         <div className="flex flex-wrap items-center gap-1">
+          <CategoryPill category={m.category} />
           <PhaseChip phase={phase} />
           <ModeChip mode={m.mode} />
           <span className="chip">{m.joinType === "APPROVAL" ? "승인제" : "선착순"}</span>
           {ageRange && <span className="chip">{ageRange}</span>}
         </div>
-        <p className="mt-4 flex items-center gap-1.5 text-[13px] font-medium text-ink-3">
-          <Icon name={cat.value} size={15} />
-          {cat.label}
-        </p>
-        <h1 className="mt-1 text-[22px] font-semibold leading-[1.4] tracking-[-0.03em]">{m.title}</h1>
-        <div className="mt-4 flex items-center gap-3">
+        <h1 className="mt-3 text-[22px] font-semibold leading-[1.4] tracking-[-0.03em]">{m.title}</h1>
+        <div className="mt-5 flex items-center gap-3 border-t border-line pt-4">
           <Avatar src={m.host.profileImage} name={m.host.nickname} size={40} />
           <div className="min-w-0 flex-1">
             <p className="text-[15px] font-semibold">{m.host.nickname}</p>
@@ -93,21 +94,19 @@ export default async function MeetingPage({ params }: Props) {
       </section>
 
       {m.status === "CANCELED" && (
-        <div className="mb-6 rounded-xl border border-red-200 px-4 py-3.5">
+        <div className="rounded-2xl bg-red-50 px-5 py-4">
           <p className="text-[14px] font-semibold text-red-600">취소된 모임이에요</p>
           {m.cancelReason && <p className="mt-0.5 text-[13px] text-ink-3">{m.cancelReason}</p>}
         </div>
       )}
 
-      <div className="divider" />
-
       {/* 일정, 장소 */}
-      <section className="space-y-6 py-6">
+      <section className="card space-y-5">
         <div>
           <h2 className="mb-3 text-[16px] font-semibold">
             일정{m.dates.length > 1 && <span className="ml-1 text-brand-500">{m.dates.length}회</span>}
           </h2>
-          <ul className="rounded-xl border border-line px-4">
+          <ul className="rounded-xl bg-fill-2 px-4">
             {m.dates.map((d, i) => (
               <li key={d.id} className={`flex items-center gap-3 border-b border-line py-3 last:border-0 ${d.startsAt < now ? "opacity-40" : ""}`}>
                 {m.dates.length > 1 && <span className="w-8 shrink-0 text-[12px] font-medium tabular-nums text-ink-3">{String(i + 1).padStart(2, "0")}</span>}
@@ -123,7 +122,7 @@ export default async function MeetingPage({ params }: Props) {
           </ul>
         </div>
 
-        <dl className="space-y-3.5 text-[14px]">
+        <dl className="space-y-4 border-t border-line pt-5 text-[14px]">
           {m.mode === "OFFLINE" ? (
             <Info label="장소">
               <p className="font-semibold">{m.placeName}</p>
@@ -158,10 +157,8 @@ export default async function MeetingPage({ params }: Props) {
         </dl>
       </section>
 
-      <div className="divider" />
-
       {/* 참가 인원 */}
-      <section className="py-6">
+      <section className="card">
         <div className="flex items-end justify-between">
           <h2 className="text-[16px] font-semibold">
             참가 인원 <span className="text-brand-500">{approved.length}</span>
@@ -220,10 +217,8 @@ export default async function MeetingPage({ params }: Props) {
         )}
       </section>
 
-      <div className="divider" />
-
       {/* 소개 */}
-      <section className="py-6">
+      <section className="card">
         <h2 className="mb-3 text-[16px] font-semibold">모임 소개</h2>
         <p className="whitespace-pre-wrap text-[15px] leading-[1.75] text-ink-2">{m.description}</p>
       </section>
@@ -231,8 +226,7 @@ export default async function MeetingPage({ params }: Props) {
       {/* 모임장/참가자 관리 */}
       {m.status !== "CANCELED" && (isHost || mine?.status === "APPROVED" || mine?.status === "PENDING") && (
         <>
-          <div className="divider" />
-          <section className="space-y-2 py-6">
+          <section className="card space-y-2">
             <h2 className="mb-3 text-[16px] font-semibold">{isHost ? "모임 관리" : "내 참가"}</h2>
             {isHost ? (
               <>
@@ -296,11 +290,18 @@ export default async function MeetingPage({ params }: Props) {
   );
 }
 
+const INFO_ICON: Record<string, string> = { 장소: "pin", 온라인: "monitor", 나이: "people", "모집 기간": "clock", 참가비: "won" };
+
 function Info({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex gap-4">
-      <dt className="w-16 shrink-0 text-[13px] leading-[21px] text-ink-3">{label}</dt>
-      <dd className="min-w-0 flex-1">{children}</dd>
+    <div className="flex gap-3">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-fill text-ink-2">
+        <Icon name={INFO_ICON[label] ?? "sparkle"} size={16} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <dt className="text-[12px] text-ink-3">{label}</dt>
+        <dd className="mt-0.5">{children}</dd>
+      </div>
     </div>
   );
 }

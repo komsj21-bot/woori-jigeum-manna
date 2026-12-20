@@ -54,7 +54,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           ["전체 모임", stats[1]],
           ["모집 중", stats[2]],
         ].map(([l, v]) => (
-          <div key={l} className="rounded-xl border border-line p-4">
+          <div key={l} className="card p-4">
             <p className="text-[13px] text-ink-3">{l}</p>
             <p className="mt-1 text-[20px] font-semibold tabular-nums">{v}</p>
           </div>
@@ -74,7 +74,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         {reports.map((r) => {
           const target = r.targetType === "USER" ? r.reportedUser : r.meeting?.host;
           return (
-            <li key={r.id} className="space-y-2.5 rounded-xl border border-line p-4 text-[14px]">
+            <li key={r.id} className="card space-y-2.5 p-4 text-[14px]">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className={`chip ${r.targetType === "USER" ? "border-brand-200 text-brand-600" : "text-ink-2"}`}>
                   {r.targetType === "USER" ? "회원 신고" : "모임 신고"}

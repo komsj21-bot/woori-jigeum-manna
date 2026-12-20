@@ -15,7 +15,7 @@ export default async function NotificationsPage() {
   });
   const unread = items.some((n) => !n.readAt);
   return (
-    <div className="pt-7">
+    <div className="pt-5">
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-[22px] font-semibold tracking-[-0.03em]">알림</h1>
         {unread && (
@@ -24,10 +24,10 @@ export default async function NotificationsPage() {
           </form>
         )}
       </div>
-      <ul className="border-t border-line">
+      <ul className="overflow-hidden rounded-2xl bg-white shadow-card">
         {items.map((n) => (
           <li key={n.id}>
-            <Link href={n.meetingId ? `/meetings/${n.meetingId}` : "#"} className="flex gap-3 border-b border-line py-4 active:bg-fill-2">
+            <Link href={n.meetingId ? `/meetings/${n.meetingId}` : "#"} className="flex gap-3 border-b border-line px-4 py-4 active:bg-fill-2">
               <span className={`mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full ${n.readAt ? "bg-transparent" : "bg-brand-500"}`} />
               <span className="min-w-0 flex-1">
                 <span className={`block text-[14px] leading-relaxed ${n.readAt ? "text-ink-3" : "font-medium text-ink"}`}>{n.message}</span>
@@ -36,7 +36,7 @@ export default async function NotificationsPage() {
             </Link>
           </li>
         ))}
-        {items.length === 0 && <li className="py-20 text-center text-[15px] text-ink-3">아직 알림이 없어요</li>}
+        {items.length === 0 && <li className="py-16 text-center text-[14px] text-ink-3">아직 알림이 없어요</li>}
       </ul>
     </div>
   );

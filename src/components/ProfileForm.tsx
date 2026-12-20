@@ -14,7 +14,7 @@ export function ProfileForm({
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(updateProfile, undefined);
   return (
-    <form action={action} className="space-y-7">
+    <form action={action} className="card space-y-6">
       <input type="hidden" name="next" value={next} />
       <div>
         <label className="label" htmlFor="nickname">닉네임</label>
@@ -54,7 +54,7 @@ export function ProfileForm({
         <label className="label" htmlFor="bio">한 줄 소개</label>
         <input id="bio" name="bio" className="input" maxLength={200} defaultValue={user.bio ?? ""} placeholder="예) 주말마다 산에 가는 직장인" />
       </div>
-      <label className="flex cursor-pointer items-center justify-between rounded-xl border border-line px-4 py-3.5">
+      <label className="flex cursor-pointer items-center justify-between rounded-xl bg-fill-2 px-4 py-3.5">
         <span>
           <span className="block text-[14px] font-semibold">카카오톡 알림</span>
           <span className="text-[13px] text-ink-3">나와의 채팅으로 모임 소식을 받아요</span>

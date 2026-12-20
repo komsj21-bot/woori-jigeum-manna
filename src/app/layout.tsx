@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#ffffff",
+  themeColor: "#f5f5f2",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -35,11 +35,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang="ko" className="h-full antialiased">
-      <body className="min-h-full bg-white">
-        <div className="mx-auto flex min-h-screen max-w-md flex-col bg-white">
-          <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line/70 bg-white/90 px-5 backdrop-blur">
+      <body className="min-h-full bg-page">
+        <div className="mx-auto flex min-h-screen max-w-md flex-col bg-page">
+          <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-page/85 px-5 backdrop-blur-md">
             <Link href="/" className="flex items-center gap-1.5 text-[16px] font-semibold tracking-tight text-ink">
-              <span className="h-2 w-2 rounded-full bg-brand-500" aria-hidden />
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg text-[11px] font-bold text-white" style={{ background: "linear-gradient(135deg,#1b1d24,#3d4fa8)" }} aria-hidden>
+                만
+              </span>
               우리 지금 만나
             </Link>
             <nav className="flex items-center gap-1 text-[15px] font-medium text-ink-2">
@@ -59,7 +61,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   </Link>
                 </>
               ) : (
-                <Link href="/login" className="rounded-lg border border-line px-3 py-1.5 text-[13px] font-medium text-ink">
+                <Link href="/login" className="rounded-full bg-ink px-3.5 py-1.5 text-[13px] font-semibold text-white">
                   로그인
                 </Link>
               )}

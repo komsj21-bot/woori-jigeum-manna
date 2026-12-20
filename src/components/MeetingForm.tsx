@@ -61,8 +61,8 @@ export function MeetingForm({ initial, defaults }: { initial?: MeetingFormValues
 
   if (!mode) {
     return (
-      <div className="pt-7">
-        <p className="text-[12px] font-medium tracking-[0.08em] text-brand-500">NEW MEETING</p>
+      <div className="pt-5">
+        <p className="text-[12px] font-medium text-ink-3">새 모임</p>
         <h1 className="mt-2 text-[24px] font-semibold leading-[1.35] tracking-[-0.03em]">
           어떤 모임을
           <br />
@@ -77,10 +77,13 @@ export function MeetingForm({ initial, defaults }: { initial?: MeetingFormValues
               key={o.v}
               type="button"
               onClick={() => setMode(o.v)}
-              className="flex w-full items-center gap-4 rounded-xl border border-line p-4 text-left transition hover:border-ink active:bg-fill-2"
+              className="flex w-full items-center gap-4 rounded-2xl bg-white p-4 text-left shadow-card transition active:scale-[0.99]"
             >
-              <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-fill text-ink">
-                <Icon name={o.e} size={22} />
+              <span
+                className="flex h-14 w-14 items-center justify-center rounded-xl"
+                style={o.v === "OFFLINE" ? { background: "linear-gradient(140deg,#fbe8db,#eaa985)", color: "#84401d" } : { background: "linear-gradient(140deg,#e4e8f5,#aab6dc)", color: "#33427a" }}
+              >
+                <Icon name={o.e} size={24} />
               </span>
               <span className="flex-1">
                 <b className="block text-[15px] font-semibold">{o.t}</b>
@@ -100,12 +103,12 @@ export function MeetingForm({ initial, defaults }: { initial?: MeetingFormValues
       {initial?.meetingId && <input type="hidden" name="meetingId" value={initial.meetingId} />}
       <input type="hidden" name="dates" value={JSON.stringify(dates.map(({ start, end, memo }) => ({ start, end, memo })))} />
 
-      <div className="flex items-start justify-between pb-2 pt-2">
+      <div className="flex items-start justify-between pb-5 pt-5">
         <h1 className="text-[22px] font-semibold tracking-[-0.03em]">{editing ? "모임 수정" : "모임 만들기"}</h1>
         <button
           type="button"
           onClick={() => setMode(mode === "OFFLINE" ? "ONLINE" : "OFFLINE")}
-          className="mt-0.5 rounded-lg border border-line px-2.5 py-1.5 text-[12px] font-medium text-ink-2"
+          className="mt-0.5 rounded-full bg-white px-3 py-1.5 text-[12px] font-semibold text-ink-2 shadow-card"
         >
           {mode === "ONLINE" ? "온라인" : "오프라인"} · 바꾸기
         </button>
@@ -119,7 +122,8 @@ export function MeetingForm({ initial, defaults }: { initial?: MeetingFormValues
               key={c.value}
               type="button"
               onClick={() => setCategory(c.value)}
-              className={`flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-[13px] font-medium transition ${category === c.value ? "border-ink bg-ink text-white" : "border-line bg-white text-ink-2"}`}
+              className={`flex flex-col items-center gap-1.5 rounded-xl px-2 py-3 text-[12px] font-semibold ring-2 transition active:scale-[0.97] ${category === c.value ? "ring-ink" : "ring-transparent"}`}
+              style={{ background: c.soft, color: c.ink }}
             >
               <Icon name={c.value} size={20} />
               {c.label}
@@ -153,7 +157,7 @@ export function MeetingForm({ initial, defaults }: { initial?: MeetingFormValues
             <input name="maxMembers" type="number" inputMode="numeric" min={2} max={300} className="input" required defaultValue={initial?.maxMembers ?? 8} />
           </Field>
         </div>
-        <label className="flex cursor-pointer items-center justify-between rounded-xl border border-line px-4 py-3 text-[14px] font-medium">
+        <label className="flex cursor-pointer items-center justify-between rounded-xl bg-fill-2 px-4 py-3 text-[14px] font-medium">
           성비 정하기
           <input type="checkbox" name="useGender" checked={useGender} onChange={(e) => setUseGender(e.target.checked)} className="peer sr-only" />
           <span className="relative h-6 w-10 rounded-full bg-line transition after:absolute after:left-1 after:top-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:transition peer-checked:bg-ink peer-checked:after:translate-x-4" aria-hidden />
@@ -168,7 +172,7 @@ export function MeetingForm({ initial, defaults }: { initial?: MeetingFormValues
             </Field>
           </div>
         )}
-        <label className="flex cursor-pointer items-center justify-between rounded-xl border border-line px-4 py-3 text-[14px] font-medium">
+        <label className="flex cursor-pointer items-center justify-between rounded-xl bg-fill-2 px-4 py-3 text-[14px] font-medium">
           나이 제한
           <input type="checkbox" name="useAge" checked={useAge} onChange={(e) => setUseAge(e.target.checked)} className="peer sr-only" />
           <span className="relative h-6 w-10 rounded-full bg-line transition after:absolute after:left-1 after:top-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:transition peer-checked:bg-ink peer-checked:after:translate-x-4" aria-hidden />
@@ -196,7 +200,7 @@ export function MeetingForm({ initial, defaults }: { initial?: MeetingFormValues
         <p className="-mt-2 text-[13px] text-ink-3">여러 번 만나는 모임이면 날짜를 추가하세요</p>
         <div className="space-y-3">
           {dates.map((d, i) => (
-            <div key={d.key} className="rounded-xl border border-line p-4">
+            <div key={d.key} className="rounded-xl bg-fill-2 p-4">
               <div className="mb-3 flex items-center justify-between text-[14px] font-semibold">
                 <span>{dates.length > 1 ? `${i + 1}회차` : "모임 일시"}</span>
                 {dates.length > 1 && (
@@ -293,8 +297,8 @@ export function MeetingForm({ initial, defaults }: { initial?: MeetingFormValues
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-4 border-b border-line py-6 last-of-type:border-0">
-      <h2 className="text-[16px] font-semibold">{title}</h2>
+    <section className="card mb-3 space-y-4">
+      <h2 className="text-[16px] font-semibold tracking-tight">{title}</h2>
       {children}
     </section>
   );

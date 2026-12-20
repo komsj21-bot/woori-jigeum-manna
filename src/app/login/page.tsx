@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Cover } from "@/components/Cover";
+import { categoryOf } from "@/lib/constants";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
 
@@ -16,27 +18,25 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const devLogin = process.env.DEV_LOGIN === "1" && process.env.NODE_ENV !== "production";
 
   return (
-    <div className="flex min-h-[calc(100vh-10rem)] flex-col">
-      <div className="flex-1 pt-14">
-        <p className="text-[12px] font-medium tracking-[0.08em] text-brand-500">WOORI JIGEUM MANNA</p>
-        <h1 className="mt-3 text-[26px] font-semibold leading-[1.35] tracking-[-0.03em]">
+    <div className="flex min-h-[calc(100vh-6rem)] flex-col pb-4">
+      <div className="flex-1 pt-5">
+        <div className="grid grid-cols-3 gap-2">
+          {(["book", "hiking", "wine", "exhibition", "exercise", "study"] as const).map((c, k) => (
+            <Cover key={c} category={c} className="h-[108px] rounded-2xl" iconSize={44}>
+              <span className="absolute bottom-2 left-2.5 text-[11px] font-semibold">{categoryOf(c).label}</span>
+            </Cover>
+          ))}
+        </div>
+        <h1 className="mt-8 text-[26px] font-semibold leading-[1.35] tracking-[-0.03em]">
           함께할 사람을
           <br />
           지금 만나 보세요
         </h1>
-        <p className="mt-4 text-[14px] leading-relaxed text-ink-3">
-          카카오 계정으로 바로 시작할 수 있어요.
+        <p className="mt-3 text-[14px] leading-relaxed text-ink-3">
+          독서, 등산, 와인, 전시회까지 취향이 맞는 모임을 찾고
           <br />
-          참가·확정·취소 소식은 카톡으로 알려 드릴게요.
+          참가·확정·취소 소식은 카카오톡으로 받아요.
         </p>
-        <ul className="mt-12 space-y-3 border-t border-line pt-6 text-[14px] text-ink-2">
-          {["독서, 등산, 와인, 전시회까지 취향별 모임", "오프라인과 온라인 모임 모두", "참가·확정·취소 소식은 카카오톡으로"].map((t) => (
-            <li key={t} className="flex items-center gap-2.5">
-              <span className="h-1 w-1 rounded-full bg-brand-500" />
-              {t}
-            </li>
-          ))}
-        </ul>
       </div>
 
       {sp.error && (
@@ -45,7 +45,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           {sp.detail && <p className="mt-1 break-all font-mono text-[12px] text-red-400">{sp.detail}</p>}
         </div>
       )}
-      <a href={`/api/auth/kakao?next=${encodeURIComponent(next)}`} className="btn w-full bg-kakao py-3.5 text-ink">
+      <a href={`/api/auth/kakao?next=${encodeURIComponent(next)}`} className="btn mt-8 w-full rounded-2xl bg-kakao py-3.5 text-ink">
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden>
           <path fill="#191919" d="M12 3C6.48 3 2 6.48 2 10.8c0 2.78 1.86 5.22 4.66 6.6l-.95 3.48c-.08.3.26.54.52.37l4.13-2.74c.54.06 1.08.09 1.64.09 5.52 0 10-3.48 10-7.8S17.52 3 12 3z" />
         </svg>
