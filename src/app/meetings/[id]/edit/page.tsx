@@ -25,6 +25,8 @@ export default async function EditMeetingPage({ params }: { params: Promise<{ id
         maxMembers: m.maxMembers,
         maleMax: m.maleMax,
         femaleMax: m.femaleMax,
+        ageMin: m.ageMin,
+        ageMax: m.ageMax,
         region: m.region,
         placeName: m.placeName,
         placeAddress: m.placeAddress,

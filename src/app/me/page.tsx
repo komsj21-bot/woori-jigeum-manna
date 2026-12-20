@@ -47,6 +47,7 @@ export default async function MyPage({ searchParams }: { searchParams: Promise<{
           <p className="text-[22px] font-bold">{user.nickname}</p>
           <p className="truncate text-[14px] text-ink-3">
             {user.gender ? (user.gender === "MALE" ? "남성" : "여성") : "성별 미설정"}
+            {user.birthYear && ` · ${user.birthYear}년생`}
             {user.bio && ` · ${user.bio}`}
           </p>
         </div>

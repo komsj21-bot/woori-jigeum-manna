@@ -8,6 +8,7 @@ import { notify } from "@/lib/notify";
 import { parseKstLocal, formatDateTime } from "@/lib/time";
 import { CATEGORIES, ONLINE_PLATFORMS, REGIONS, REPORT_REASONS } from "@/lib/constants";
 import type { Prisma } from "@/generated/prisma/client";
+import { AGE_MAX_LIMIT, AGE_MIN_LIMIT, ageOf, currentKstYear, formatAgeRange } from "@/lib/age";
 
 export type FormState = { error?: string; ok?: string } | undefined;
 
@@ -81,6 +82,19 @@ function parseMeetingForm(fd: FormData) {
     if (maleMax + femaleMax < maxMembers) throw new UserError(`남녀 최대 인원의 합이 최대 인원(${maxMembers}명)보다 적어요.`);
   }
 
+  let ageMin: number | null = null;
+  let ageMax: number | null = null;
+  if (fd.get("useAge") === "on") {
+    ageMin = int(fd, "ageMin");
+    ageMax = int(fd, "ageMax");
+    if (Number.isNaN(ageMin) || Number.isNaN(ageMax)) throw new UserError("나이는 숫자로 적어 주세요.");
+    if (ageMin === null && ageMax === null) throw new UserError("나이 제한을 쓰려면 최소 또는 최대 나이를 적어 주세요.");
+    for (const a of [ageMin, ageMax]) {
+      if (a !== null && (a < AGE_MIN_LIMIT || a > AGE_MAX_LIMIT)) throw new UserError(`나이는 ${AGE_MIN_LIMIT}~${AGE_MAX_LIMIT}세 사이로 적어 주세요.`);
+    }
+    if (ageMin !== null && ageMax !== null && ageMin > ageMax) throw new UserError("최소 나이가 최대 나이보다 많아요.");
+  }
+
   let region: string | null = null;
   let placeName: string | null = null;
   let placeAddress: string | null = null;
@@ -140,6 +154,8 @@ function parseMeetingForm(fd: FormData) {
     maxMembers,
     maleMax,
     femaleMax,
+    ageMin,
+    ageMax,
     region,
     placeName,
     placeAddress,
@@ -223,6 +239,18 @@ async function lockMeeting(tx: Tx, id: string) {
   return m;
 }
 
+function checkAge(m: { ageMin: number | null; ageMax: number | null }, birthYear: number | null, self: boolean) {
+  if (m.ageMin === null && m.ageMax === null) return;
+  const range = formatAgeRange(m.ageMin, m.ageMax);
+  if (!birthYear) {
+    throw new UserError(self ? `${range} 모임이에요. 내 정보에서 출생연도를 먼저 설정해 주세요.` : "신청자가 출생연도를 설정하지 않아 나이를 확인할 수 없어요.");
+  }
+  const age = ageOf(birthYear);
+  if ((m.ageMin !== null && age < m.ageMin) || (m.ageMax !== null && age > m.ageMax)) {
+    throw new UserError(self ? `${range}만 참가할 수 있는 모임이에요.` : `신청자 나이(${age}세)가 모임 조건(${range})에 맞지 않아요.`);
+  }
+}
+
 function checkCapacity(
   m: Awaited<ReturnType<typeof lockMeeting>>,
   gender: "MALE" | "FEMALE" | null,
@@ -251,6 +279,7 @@ export async function joinMeeting(meetingId: string, _prev: FormState, fd: FormD
       if (existing?.status === "APPROVED") throw new UserError("이미 참가 중이에요.");
       if (existing?.status === "PENDING") throw new UserError("이미 신청했어요. 모임장의 승인을 기다려 주세요.");
       if (existing?.status === "REJECTED") throw new UserError("이 모임에는 다시 신청할 수 없어요.");
+      checkAge(m, user.birthYear, true);
       checkCapacity(m, user.gender);
       const status = m.joinType === "FIRST_COME" ? "APPROVED" : "PENDING";
       await tx.participation.upsert({
@@ -328,6 +357,7 @@ export async function decideParticipant(participationId: string, approve: boolea
     const count = await db.$transaction(async (tx) => {
       const m = await lockMeeting(tx, meetingId);
       if (m.status === "CANCELED") throw new UserError("취소된 모임이에요.");
+      checkAge(m, p.user.birthYear, false);
       checkCapacity(m, p.user.gender);
       await tx.participation.update({ where: { id: p.id }, data: { status: "APPROVED" } });
       return m.participations.length + 1;
@@ -458,9 +488,14 @@ export async function updateProfile(_prev: FormState, fd: FormData): Promise<For
     const g = str(fd, "gender");
     const gender = g === "MALE" || g === "FEMALE" ? g : null;
     const bio = str(fd, "bio").slice(0, 200) || null;
+    const by = int(fd, "birthYear");
+    const thisYear = currentKstYear();
+    if (by !== null && (Number.isNaN(by) || by < thisYear - AGE_MAX_LIMIT || by > thisYear - AGE_MIN_LIMIT)) {
+      throw new UserError("출생연도를 확인해 주세요.");
+    }
     await db.user.update({
       where: { id: user.id },
-      data: { nickname, gender, bio, notifyByKakao: fd.get("notifyByKakao") === "on" },
+      data: { nickname, gender, bio, birthYear: by, notifyByKakao: fd.get("notifyByKakao") === "on" },
     });
     return "저장했어요.";
   });

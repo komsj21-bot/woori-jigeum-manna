@@ -6,6 +6,7 @@ import { getCurrentUser, isAdmin } from "@/lib/session";
 import { categoryOf } from "@/lib/constants";
 import { formatDate, formatDateTime, formatTime, sameKstDay } from "@/lib/time";
 import { isJoinOpen, meetingPhase } from "@/lib/meeting";
+import { ageOf, formatAgeRange } from "@/lib/age";
 import { Avatar } from "@/components/Avatar";
 import { ModeChip, PhaseChip } from "@/components/MeetingCard";
 import {
@@ -38,7 +39,7 @@ export default async function MeetingPage({ params }: Props) {
       participations: {
         where: { status: { in: ["APPROVED", "PENDING"] } },
         orderBy: { createdAt: "asc" },
-        include: { user: { select: { id: true, nickname: true, profileImage: true, gender: true } } },
+        include: { user: { select: { id: true, nickname: true, profileImage: true, gender: true, birthYear: true } } },
       },
     },
   });
@@ -61,6 +62,7 @@ export default async function MeetingPage({ params }: Props) {
   const pct = Math.min(100, Math.round((approved.length / m.maxMembers) * 100));
 
   const genderLabel = (g: string | null) => (g === "MALE" ? "남" : g === "FEMALE" ? "여" : null);
+  const ageRange = formatAgeRange(m.ageMin, m.ageMax);
 
   return (
     <div>
@@ -74,6 +76,7 @@ export default async function MeetingPage({ params }: Props) {
           <ModeChip mode={m.mode} />
           <span className="chip bg-fill text-ink-2">{cat.label}</span>
           <span className="chip bg-fill text-ink-2">{m.joinType === "APPROVAL" ? "승인제" : "선착순"}</span>
+          {ageRange && <span className="chip bg-fill text-ink-2">{ageRange}</span>}
         </div>
         <h1 className="mt-2 text-[24px] font-bold leading-[1.4] tracking-tight">{m.title}</h1>
         <div className="mt-4 flex items-center gap-3">
@@ -144,6 +147,7 @@ export default async function MeetingPage({ params }: Props) {
                 ))}
             </Info>
           )}
+          {ageRange && <Info label="나이">{ageRange}</Info>}
           <Info label="모집 기간">
             {formatDateTime(m.recruitStart)} ~ {formatDateTime(m.recruitEnd)}
           </Info>
@@ -199,7 +203,9 @@ export default async function MeetingPage({ params }: Props) {
                   <div className="min-w-0 flex-1">
                     <p className="text-[15px] font-medium">
                       {p.user.nickname}
-                      {genderLabel(p.user.gender) && <span className="ml-1 text-[13px] text-ink-3">{genderLabel(p.user.gender)}</span>}
+                      <span className="ml-1 text-[13px] text-ink-3">
+                        {[genderLabel(p.user.gender), p.user.birthYear ? `${ageOf(p.user.birthYear)}세` : null].filter(Boolean).join(" · ")}
+                      </span>
                     </p>
                     {p.message && <p className="mt-0.5 whitespace-pre-wrap text-[13px] text-ink-2">{p.message}</p>}
                   </div>

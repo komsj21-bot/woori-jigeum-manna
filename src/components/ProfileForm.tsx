@@ -6,8 +6,10 @@ import { updateProfile, type FormState } from "@/app/actions";
 export function ProfileForm({
   user,
   next,
+  years,
 }: {
-  user: { nickname: string; gender: "MALE" | "FEMALE" | null; bio: string | null; notifyByKakao: boolean };
+  user: { nickname: string; gender: "MALE" | "FEMALE" | null; birthYear: number | null; bio: string | null; notifyByKakao: boolean };
+  years: number[];
   next: string;
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(updateProfile, undefined);
@@ -35,6 +37,18 @@ export function ProfileForm({
           ))}
         </div>
         <p className="mt-1.5 text-[13px] text-ink-3">성비가 정해진 모임의 인원 계산에만 쓰여요</p>
+      </div>
+      <div>
+        <label className="label" htmlFor="birthYear">출생연도</label>
+        <select id="birthYear" name="birthYear" className="input appearance-none" defaultValue={user.birthYear ?? ""}>
+          <option value="">선택 안 함</option>
+          {years.map((y) => (
+            <option key={y} value={y}>
+              {y}년
+            </option>
+          ))}
+        </select>
+        <p className="mt-1.5 text-[13px] text-ink-3">나이 제한이 있는 모임에 참가할 때만 쓰여요. 다른 사람에게는 보이지 않아요.</p>
       </div>
       <div>
         <label className="label" htmlFor="bio">한 줄 소개</label>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { categoryOf } from "@/lib/constants";
 import { formatDateTime } from "@/lib/time";
 import type { Phase } from "@/lib/meeting";
+import { formatAgeRange } from "@/lib/age";
 
 export type MeetingCardData = {
   id: string;
@@ -15,6 +16,8 @@ export type MeetingCardData = {
   minMembers: number;
   maleMax: number | null;
   femaleMax: number | null;
+  ageMin: number | null;
+  ageMax: number | null;
   firstDate: Date | null;
   dateCount: number;
   approvedCount: number;
@@ -51,6 +54,7 @@ export function MeetingCard({ m }: { m: MeetingCardData }) {
         <div className="mb-1 flex items-center gap-1">
           <PhaseChip phase={m.phase} />
           <ModeChip mode={m.mode} />
+          {formatAgeRange(m.ageMin, m.ageMax) && <span className="chip bg-fill text-ink-2">{formatAgeRange(m.ageMin, m.ageMax)}</span>}
         </div>
         <h3 className="line-clamp-2 text-[17px] font-bold leading-snug text-ink">{m.title}</h3>
         <p className="mt-1 truncate text-[14px] text-ink-3">

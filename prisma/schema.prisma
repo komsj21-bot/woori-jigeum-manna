@@ -52,6 +52,7 @@ model User {
   nickname           String
   profileImage       String?
   gender             Gender?
+  birthYear          Int? // 나이 제한 확인용 출생연도
   bio                String?
   // 카카오 '나에게 보내기' 알림용 토큰
   kakaoAccessToken   String?
@@ -85,6 +86,8 @@ model Meeting {
   maxMembers Int // 최대 인원 (호스트 포함)
   maleMax    Int? // 성비: 남성 최대 (선택)
   femaleMax  Int? // 성비: 여성 최대 (선택)
+  ageMin     Int? // 나이 제한: 최소 나이 (선택, 출생연도 기준)
+  ageMax     Int? // 나이 제한: 최대 나이 (선택, 출생연도 기준)
 
   // 오프라인
   placeName    String?

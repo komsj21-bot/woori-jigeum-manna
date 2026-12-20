@@ -55,6 +55,7 @@ export async function getCurrentUser() {
       nickname: true,
       profileImage: true,
       gender: true,
+      birthYear: true,
       bio: true,
       isBanned: true,
       notifyByKakao: true,

@@ -15,6 +15,8 @@ export type MeetingFormValues = {
   maxMembers?: number;
   maleMax?: number | null;
   femaleMax?: number | null;
+  ageMin?: number | null;
+  ageMax?: number | null;
   region?: string | null;
   placeName?: string | null;
   placeAddress?: string | null;
@@ -35,6 +37,7 @@ export function MeetingForm({ initial, defaults }: { initial?: MeetingFormValues
   const [mode, setMode] = useState<"OFFLINE" | "ONLINE" | null>(initial?.mode ?? null);
   const [category, setCategory] = useState(initial?.category ?? "");
   const [useGender, setUseGender] = useState(initial?.maleMax != null);
+  const [useAge, setUseAge] = useState(initial?.ageMin != null || initial?.ageMax != null);
   const [dates, setDates] = useState<DateRow[]>(
     (initial?.dates?.length ? initial.dates : [{ start: "", end: "", memo: "" }]).map((d, i) => ({ ...d, key: i })),
   );
@@ -161,6 +164,22 @@ export function MeetingForm({ initial, defaults }: { initial?: MeetingFormValues
             <Field label="여성 최대">
               <input name="femaleMax" type="number" inputMode="numeric" min={0} className="input" defaultValue={initial?.femaleMax ?? 4} />
             </Field>
+          </div>
+        )}
+        <label className="flex cursor-pointer items-center justify-between rounded-2xl bg-fill px-4 py-3.5 text-[16px] font-medium">
+          나이 제한
+          <input type="checkbox" name="useAge" checked={useAge} onChange={(e) => setUseAge(e.target.checked)} className="peer sr-only" />
+          <span className="relative h-7 w-12 rounded-full bg-ink-4 transition after:absolute after:left-1 after:top-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition peer-checked:bg-brand-500 peer-checked:after:translate-x-5" aria-hidden />
+        </label>
+        {useAge && (
+          <div>
+            <div className="flex items-center gap-2">
+              <input name="ageMin" type="number" inputMode="numeric" min={14} max={100} className="input text-center" placeholder="최소" defaultValue={initial?.ageMin ?? 20} />
+              <span className="shrink-0 text-ink-3">세 ~</span>
+              <input name="ageMax" type="number" inputMode="numeric" min={14} max={100} className="input text-center" placeholder="최대" defaultValue={initial?.ageMax ?? ""} />
+              <span className="shrink-0 text-ink-3">세</span>
+            </div>
+            <p className="mt-1.5 text-[13px] text-ink-3">출생연도 기준 나이예요. 한쪽만 적으면 이상/이하로 정해져요.</p>
           </div>
         )}
         <Field label="참가 방식">
